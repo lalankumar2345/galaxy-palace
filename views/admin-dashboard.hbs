@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard • Hotel Galaxy Palace, Sultanganj</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+    }
+
+    /* Desktop: Exact Single-Screen 100vh Fit */
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #e2e8f0;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Compact Royal Navy & Gold Header */
+    .navbar {
+      background: linear-gradient(90deg, #0b132b 0%, #1c2541 50%, #0b132b 100%);
+      border-bottom: 2px solid #f59e0b;
+      padding: 6px 18px;
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 12px rgba(11, 19, 43, 0.25);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid #fbbf24;
+      object-fit: cover;
+    }
+
+    .navbar h2 {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      color: #fbbf24;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .navbar a {
+      color: #ffffff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11.5px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-site { background: #2563eb; border: 1px solid #93c5fd; }
+    .btn-logout { background: #dc2626; border: 1px solid #fca5a5; }
+
+    /* Main Workspace Container */
+    .workspace {
+      flex: 1;
+      height: calc(100vh - 46px);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Compact Top KPI Cards Row */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      border-left: 5px solid #0b132b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card.c-total { border-left-color: #0b132b; }
+    .card.c-avail { border-left-color: #16a34a; }
+    .card.c-booked { border-left-color: #dc2626; }
+    .card.c-earn { border-left-color: #f59e0b; background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%); }
+
+    .card h3 {
+      color: #64748b;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card p {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+      color: #0b132b;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: #f1f5f9;
+    }
+
+    /* 3-Column Single-Screen Main Grid */
+    .main-3col {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1.15fr 1.25fr;
+      gap: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-box {
+      background: #ffffff;
+      border-radius: 11px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #0b132b;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      color: #0b132b;
+      font-size: 13px;
+      font-weight: 800;
+      border-bottom: 1.5px solid #f59e0b;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Left Column: Compact Booking Form + QR */
+    .left-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 5px 8px;
+      margin-bottom: 7px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background-color: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #f59e0b;
+      background-color: #ffffff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .calc-banner {
+      background: #ecfdf5;
+      border: 1px solid #34d399;
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .calc-banner .total-badge {
+      background: #065f46;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+
+    .btn-book {
+      background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 100%);
+      color: #fbbf24;
+      font-weight: 800;
+      border: 1.5px solid #f59e0b;
+      border-radius: 7px;
+      padding: 8px;
+      width: 100%;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-book:hover {
+      background: #f59e0b;
+      color: #0b132b;
+    }
+
+    .qr-mini-card {
+      margin-top: 8px;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-mini-card img {
+      width: 58px;
+      height: 58px;
+      border-radius: 6px;
+      border: 1.5px solid #f59e0b;
+      object-fit: cover;
+      background: #fff;
+    }
+
+    /* Middle & Right Columns: Compact Internal Scroll Tables */
+    .table-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      min-height: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #0b132b;
+      color: #fbbf24;
+      padding: 6px 7px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 5px 7px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 11px;
+      color: #334155;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background-color: #fffbeb;
+    }
+
+    .status-booked {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .status-free {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .pay-badge-done {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 9.5px;
+      display: inline-block;
+    }
+
+    .pay-badge-pending {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 9.5px;
+      display: inline-block;
+    }
+
+    .pay-badge-failed {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 9.5px;
+      display: inline-block;
+    }
+
+    .btn-verify-paid {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-verify-paid:hover { background: #15803d; }
+
+    .btn-verify-fail {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-verify-fail:hover { background: #b91c1c; }
+
+    .action-group {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .btn-checkout, .btn-delete {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: #b91c1c;
+    }
+
+    .btn-slip {
+      background: #0b132b;
+      color: #fbbf24;
+      border: 1px solid #f59e0b;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .filter-row input, .filter-row select {
+      margin-bottom: 0;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    /* PRINTABLE GUEST SLIP & RECEIPT MODAL */
+    .slip-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 19, 43, 0.78);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .slip-modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 450px;
+      border-radius: 12px;
+      border: 3px solid #0b132b;
+      overflow: hidden;
+    }
+
+    .slip-head {
+      background: linear-gradient(135deg, #0b132b, #1c2541);
+      color: #fbbf24;
+      padding: 14px 18px;
+      text-align: center;
+      border-bottom: 3px solid #f59e0b;
+    }
+
+    .slip-head h3 {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: 17px;
+      margin-bottom: 3px;
+    }
+
+    .slip-head p {
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+
+    .slip-body { padding: 14px 20px; }
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 12.5px;
+    }
+    .slip-row span:first-child { color: #64748b; font-weight: 600; }
+    .slip-row span:last-child { color: #0b132b; font-weight: 700; }
+
+    .slip-total-box {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      color: #0b132b;
+      font-size: 14.5px;
+    }
+
+    .slip-actions {
+      display: flex;
+      gap: 10px;
+      padding: 12px 20px 16px;
+      background: #f8fafc;
+    }
+
+    .btn-print-slip {
+      flex: 1;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-close-slip {
+      flex: 1;
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1100px) {
+      html, body { height: auto; overflow-y: auto; }
+      .workspace { height: auto; overflow: visible; }
+      .main-3col { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #slipModalBox, #slipModalBox * { visibility: visible; }
+      #slipModalBox {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      .slip-actions { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <div class="navbar">
+    <div class="brand-box">
+      <img src="/images/logo.jpeg" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <h2>Hotel Galaxy Palace • Admin Control Panel</h2>
+    </div>
+    <div class="nav-actions">
+      <a href="/" class="btn-site">🌐 View Live Website</a>
+      <a href="/admin/logout" class="btn-logout">🚪 Logout</a>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Top 4 KPI Cards -->
+    <div class="cards">
+      <div class="card c-total">
+        <div>
+          <h3>Total Rooms</h3>
+          <p id="kpiTotalRooms">{{totalRooms}}</p>
+        </div>
+        <div class="card-icon">🏨</div>
+      </div>
+      <div class="card c-avail">
+        <div>
+          <h3>Available Rooms</h3>
+          <p id="kpiAvailRooms" style="color:#16a34a;">{{availableCount}}</p>
+        </div>
+        <div class="card-icon" style="background:#dcfce7;">🟢</div>
+      </div>
+      <div class="card c-booked">
+        <div>
+          <h3>Booked / Occupied</h3>
+          <p id="kpiBookedRooms" style="color:#dc2626;">{{bookedCount}}</p>
+        </div>
+        <div class="card-icon" style="background:#fee2e2;">🔴</div>
+      </div>
+      <div class="card c-earn">
+        <div>
+          <h3>Total Revenue</h3>
+          <p style="color:#b45309;">₹{{totalEarning}}</p>
+        </div>
+        <div class="card-icon" style="background:#fef3c7;">💰</div>
+      </div>
+    </div>
+
+    <!-- 3-Column Single-Screen Layout -->
+    <div class="main-3col">
+
+      <!-- COLUMN 1: WALK-IN BOOKING (AUTO CALCULATOR) + UPI QR -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>📝 Front-Desk Room Booking</span>
+          <span style="font-size:10px; color:#d97706;">Auto-Calculator</span>
+        </div>
+        <div class="left-scroll">
+          <form action="/admin/book" method="POST">
+            <label>Select Room:</label>
+            <select name="roomId" id="adminRoomSelect" onchange="calculateAdminTariff()" required>
+              <option value="" data-price="0">-- Choose a Room --</option>
+              {{#each rooms}}
+                <option value="{{this.id}}" data-price="{{this.price}}">
+                  Room {{this.roomNumber}} ({{#if this.type}}{{this.type}}{{else}}{{this.roomType}}{{/if}} - ₹{{this.price}})
+                </option>
+              {{/each}}
+            </select>
+
+            <div class="row-2">
+              <div>
+                <label>Guest Name:</label>
+                <input type="text" name="guestName" placeholder="Full Name" required>
+              </div>
+              <div>
+                <label>Guest Mobile No:</label>
+                <input type="tel" name="mobileNumber" pattern="[0-9]{10}" placeholder="10-digit" required>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div>
+                <label>Check-in:</label>
+                <input type="date" name="checkInDate" id="adminCheckIn" onchange="calculateAdminTariff()" required>
+              </div>
+              <div>
+                <label>Check-out:</label>
+                <input type="date" name="checkOutDate" id="adminCheckOut" onchange="calculateAdminTariff()" required>
+              </div>
+            </div>
+
+            <div class="calc-banner">
+              <span id="calcSummaryText">💡 Select room &amp; dates</span>
+              <span class="total-badge" id="calcBadgeText">₹0</span>
+            </div>
+
+            <div class="row-2">
+              <div>
+                <label>Total Amount (₹):</label>
+                <input type="number" name="amount" id="adminTotalAmount" placeholder="Auto rent" required>
+              </div>
+              <div>
+                <label>Paid By (UPI Mobile/Cash):</label>
+                <input type="text" name="transactionId" placeholder="UPI No. or Cash">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-book">✔ Confirm Room Booking</button>
+          </form>
+
+          <div class="qr-mini-card">
+            <img src="/images/upi-qr.jpeg" onerror="this.src='/images/QR.jpeg'" alt="UPI QR">
+            <div>
+              <div style="font-size:11.5px; font-weight:800; color:#0b132b;">📲 Scan &amp; Pay (UPI)</div>
+              <div style="font-size:11px; color:#b45309; font-weight:700;">hotelgalaxy@upi</div>
+              <div style="font-size:10px; color:#64748b;">GPay • PhonePe • Paytm</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: ALL 18 ROOMS LIVE STATUS, CHECKOUT & RECEIPT SLIP -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>🛏️ All 18 Rooms Live Status</span>
+          <span style="font-size:10.5px; color:#16a34a;">Checkout &amp; Receipt</span>
+        </div>
+        <div class="table-scroll">
+          <table id="roomsStatusTable">
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Tariff</th>
+                <th>Status</th>
+                <th>Guest</th>
+                <th>Dates</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each rooms}}
+              <tr data-has-booking="{{#if this.checkInDate}}true{{else}}false{{/if}}">
+                <td><strong>{{this.roomNumber}}</strong></td>
+                <td>₹{{this.price}}</td>
+                <td>
+                  {{#if this.checkInDate}}
+                    <span class="status-booked">Booked</span>
+                  {{else}}
+                    <span class="status-free">Available</span>
+                  {{/if}}
+                </td>
+                <td style="font-weight:600;">{{#if this.guestName}}{{this.guestName}}{{else}}-{{/if}}</td>
+                <td style="font-size:10px;">
+                  {{#if this.checkInDate}}{{this.checkInDate}} → {{this.checkOutDate}}{{else}}-{{/if}}
+                </td>
+                <td>
+                  {{#if this.checkInDate}}
+                    <div class="action-group">
+                      <button type="button" class="btn-slip"
+                        onclick="openReceiptSlip('{{this.roomNumber}}', '{{this.guestName}}', '{{this.mobileNumber}}', '{{this.checkInDate}}', '{{this.checkOutDate}}', '{{this.price}}', false, '{{this.transactionId}}')">
+                        🧾 Receipt
+                      </button>
+                      <form action="/admin/checkout/{{this.id}}" method="POST" style="margin:0;" onsubmit="return confirm('Checkout Room {{this.roomNumber}}?');">
+                        <button type="submit" class="btn-checkout">Checkout</button>
+                      </form>
+                    </div>
+                  {{else}}
+                    <span style="color:#94a3b8; font-size:10.5px;">Vacant</span>
+                  {{/if}}
+                </td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COLUMN 3: BOOKING HISTORY WITH PAYMENT VERIFICATION (PENDING / PAID / FAILED) -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>📊 Booking History</span>
+          <span style="font-size:10.5px; color:#64748b;">({{history.length}} Logs)</span>
+        </div>
+
+        <div class="filter-row">
+          <input type="text" id="historySearch" placeholder="🔍 Search guest/room/mobile..." onkeyup="filterHistoryTable()">
+          <form method="GET" action="/admin" style="margin:0; min-width:105px;">
+            <select name="year" id="yearFilter" onchange="this.form.submit()">
+              <option value="all">All Years</option>
+              {{#each yearsList}}
+                <option value="{{this}}">{{this}}</option>
+              {{/each}}
+            </select>
+          </form>
+        </div>
+
+        <div class="table-scroll">
+          <table id="historyTable">
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Guest &amp; Mobile</th>
+                <th>Payment Verification</th>
+                <th>Amt</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each history}}
+              <tr>
+                <td>
+                  <strong>{{#if this.roomNumber}}{{this.roomNumber}}{{else}}-{{/if}}</strong>
+                  <div style="font-size:9.5px; color:#64748b;">{{#if this.checkIn}}{{this.checkIn}}{{else}}{{this.checkInDate}}{{/if}}</div>
+                </td>
+                <td>
+                  <div style="font-weight:700;">{{this.guestName}}</div>
+                  <div style="font-size:9.5px; color:#475569;">Guest: {{#if this.mobile}}{{this.mobile}}{{else}}{{this.mobileNumber}}{{/if}}</div>
+                </td>
+                <td>
+                  {{#if this.isPaid}}
+                    <span class="pay-badge-done">✅ PAYMENT DONE</span>
+                    <div style="font-size:9.5px; color:#b45309; font-weight:700; margin-top:1px;">Paid By: {{this.cleanTransactionId}}</div>
+                  {{else if this.isPending}}
+                    <span class="pay-badge-pending">⏳ PENDING VERIFY</span>
+                    <div style="font-size:9.5px; color:#475569; font-weight:700; margin-top:1px;">Payer: {{this.cleanTransactionId}}</div>
+                    <div style="margin-top:3px; display:flex; gap:4px;">
+                      <form action="/admin/mark-paid/{{this.id}}" method="POST" style="margin:0;">
+                        <button type="submit" class="btn-verify-paid">✔ Paid</button>
+                      </form>
+                      <form action="/admin/mark-failed/{{this.id}}" method="POST" style="margin:0;">
+                        <button type="submit" class="btn-verify-fail">✖ Fail</button>
+                      </form>
+                    </div>
+                  {{else}}
+                    <span class="pay-badge-failed">❌ PAYMENT FAILED</span>
+                    {{#if this.cleanTransactionId}}
+                      <div style="font-size:9.5px; color:#64748b; margin-top:1px;">Payer: {{this.cleanTransactionId}}</div>
+                    {{/if}}
+                  {{/if}}
+                </td>
+                <td style="color:#15803d; font-weight:700;">₹{{this.amount}}</td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn-slip"
+                      onclick="openReceiptSlip('{{this.roomNumber}}', '{{this.guestName}}', '{{#if this.mobile}}{{this.mobile}}{{else}}{{this.mobileNumber}}{{/if}}', '{{#if this.checkIn}}{{this.checkIn}}{{else}}{{this.checkInDate}}{{/if}}', '{{#if this.checkOut}}{{this.checkOut}}{{else}}{{this.checkOutDate}}{{/if}}', '{{this.amount}}', true, '{{this.transactionId}}')">
+                      🧾 Receipt
+                    </button>
+                    <form action="/admin/delete-booking/{{this.id}}" method="POST" style="margin:0;" onsubmit="return confirm('Delete booking history of {{this.guestName}}?');">
+                      <button type="submit" class="btn-delete" title="Delete History">🗑️</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {{else}}
+              <tr>
+                <td colspan="5" style="text-align:center; padding:16px; color:#64748b;">No records found.</td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRINTABLE GUEST BOOKING SLIP & PAYMENT RECEIPT MODAL -->
+  <div class="slip-overlay" id="slipOverlay" onclick="if(event.target===this) closeReceiptSlip()">
+    <div class="slip-modal" id="slipModalBox">
+      <div class="slip-head">
+        <h3>HOTEL GALAXY PALACE</h3>
+        <p>Station Road, Sultanganj, Bhagalpur (Bihar) • +91 87097 95399</p>
+      </div>
+      <div class="slip-body">
+        <div style="text-align:center; font-weight:800; color:#0b132b; font-size:12.5px; margin-bottom:10px; text-transform:uppercase;">
+          ★ Official Room Booking &amp; Payment Receipt ★
+        </div>
+        <div class="slip-row"><span>Receipt Date:</span><span id="slipDate">-</span></div>
+        <div class="slip-row"><span>Room Number:</span><span id="slipRoom">-</span></div>
+        <div class="slip-row"><span>Guest Name:</span><span id="slipGuest">-</span></div>
+        <div class="slip-row"><span>Guest Contact Mobile:</span><span id="slipMobile">-</span></div>
+        <div class="slip-row"><span>Check-in Date:</span><span id="slipIn">-</span></div>
+        <div class="slip-row"><span>Check-out Date:</span><span id="slipOut">-</span></div>
+        <div class="slip-row"><span>Total Stay:</span><span id="slipNights">-</span></div>
+        <div class="slip-row"><span>Paid By (Payer UPI/Ref):</span><span id="slipTxnRef">-</span></div>
+        <div class="slip-row"><span>Payment Status:</span><span id="slipPayStatus">-</span></div>
+
+        <div class="slip-total-box">
+          <span>Total Amount:</span>
+          <span id="slipTotal">₹0</span>
+        </div>
+      </div>
+      <div class="slip-actions">
+        <button type="button" class="btn-print-slip" onclick="window.print()">🖨️ Print / Save PDF Receipt</button>
+        <button type="button" class="btn-close-slip" onclick="closeReceiptSlip()">✖ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Fix Top KPI Cards Count
+    window.addEventListener('DOMContentLoaded', function() {
+      const allRows = document.querySelectorAll('#roomsStatusTable tbody tr');
+      const total = allRows.length || 18;
+      let booked = 0;
+
+      allRows.forEach(row => {
+        if (row.getAttribute('data-has-booking') === 'true') {
+          booked++;
+        }
+      });
+
+      const avail = Math.max(0, total - booked);
+      document.getElementById('kpiTotalRooms').innerText = total;
+      document.getElementById('kpiBookedRooms').innerText = booked;
+      document.getElementById('kpiAvailRooms').innerText = avail;
+    });
+
+    // Auto Price Calculator
+    function calculateAdminTariff() {
+      const roomSelect = document.getElementById('adminRoomSelect');
+      const checkInVal = document.getElementById('adminCheckIn').value;
+      const checkOutVal = document.getElementById('adminCheckOut').value;
+      const amountInput = document.getElementById('adminTotalAmount');
+      const summaryText = document.getElementById('calcSummaryText');
+      const badgeText = document.getElementById('calcBadgeText');
+
+      const selectedOpt = roomSelect.options[roomSelect.selectedIndex];
+      const pricePerNight = Number(selectedOpt ? selectedOpt.getAttribute('data-price') : 0) || 0;
+
+      if (!pricePerNight) {
+        summaryText.innerText = '💡 Select room & dates';
+        badgeText.innerText = '₹0';
+        return;
+      }
+
+      if (checkInVal && checkOutVal) {
+        const d1 = new Date(checkInVal);
+        const d2 = new Date(checkOutVal);
+        const diffDays = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 0) {
+          const total = diffDays * pricePerNight;
+          amountInput.value = total;
+          summaryText.innerText = `₹${pricePerNight} × ${diffDays} Night(s)`;
+          badgeText.innerText = `₹${total}`;
+        } else {
+          summaryText.innerText = '⚠️ Invalid dates';
+          badgeText.innerText = '₹0';
+        }
+      } else {
+        amountInput.value = pricePerNight;
+        summaryText.innerText = `₹${pricePerNight} / night`;
+        badgeText.innerText = `₹${pricePerNight}`;
+      }
+    }
+
+    // Printable Guest Slip & Receipt Modal (Shows PAYMENT DONE, PENDING VERIFICATION, or PAYMENT FAILED)
+    function openReceiptSlip(roomNo, guest, mobile, checkIn, checkOut, amountOrTariff, isAlreadyTotal, txnId) {
+      document.getElementById('slipDate').innerText = new Date().toLocaleDateString('en-IN');
+      document.getElementById('slipRoom').innerText = roomNo ? 'Room ' + roomNo : '-';
+      document.getElementById('slipGuest').innerText = guest || '-';
+      document.getElementById('slipMobile').innerText = mobile || 'Not Provided';
+      document.getElementById('slipIn').innerText = checkIn || '-';
+      document.getElementById('slipOut').innerText = checkOut || '-';
+
+      let nights = 1;
+      if (checkIn && checkOut) {
+        const diff = Math.round((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24));
+        if (diff > 0) nights = diff;
+      }
+
+      const numVal = Number(amountOrTariff) || 0;
+      const finalTotal = isAlreadyTotal ? numVal : (numVal * nights);
+
+      const cleanTxn = String(txnId || '').trim();
+      const isPending = cleanTxn.startsWith('PENDING:');
+      const isFailed = cleanTxn === '' || cleanTxn === 'null' || cleanTxn === 'undefined' || cleanTxn === 'FAILED' || cleanTxn.startsWith('FAILED:');
+      const displayTxn = cleanTxn.replace(/^(PENDING:|FAILED:)/, '');
+      const isPaid = !isPending && !isFailed;
+
+      const payerTag = (displayTxn && displayTxn !== 'FAILED')
+        ? displayTxn + (mobile && displayTxn !== String(mobile).trim() ? ' (Alternate Payer)' : '')
+        : 'Not Received';
+      document.getElementById('slipTxnRef').innerText = payerTag;
+
+      const statusEl = document.getElementById('slipPayStatus');
+      if (isPaid) {
+        statusEl.innerHTML = '<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:10px;">✅ PAYMENT DONE</span>';
+      } else if (isPending) {
+        statusEl.innerHTML = '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:10px;">⏳ PENDING VERIFICATION</span>';
+      } else {
+        statusEl.innerHTML = '<span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:10px;">❌ PAYMENT FAILED</span>';
+      }
+
+      document.getElementById('slipNights').innerText = nights + ' Night(s)';
+      document.getElementById('slipTotal').innerText = '₹' + finalTotal;
+      document.getElementById('slipOverlay').style.display = 'flex';
+    }
+
+    function closeReceiptSlip() {
+      document.getElementById('slipOverlay').style.display = 'none';
+    }
+
+    // History Search Filter
+    function filterHistoryTable() {
+      const input = document.getElementById('historySearch').value.toLowerCase();
+      const rows = document.querySelectorAll('#historyTable tbody tr');
+      rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(input) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

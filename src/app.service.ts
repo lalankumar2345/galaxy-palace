@@ -1,0 +1,407 @@
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import * as nodemailer from 'nodemailer';
+import { Room } from './room.entity';
+import { Booking } from './booking.entity';
+import { Admin } from './admin.entity';
+
+@Injectable()
+export class AppService implements OnModuleInit {
+  private currentOtp: { code: string; expiresAt: number } | null = null;
+
+  constructor(
+    @InjectRepository(Room)
+    private readonly roomRepo: Repository<Room>,
+    @InjectRepository(Booking)
+    private readonly bookingRepo: Repository<Booking>,
+    @InjectRepository(Admin)
+    private readonly adminRepo: Repository<Admin>,
+  ) {}
+
+  // Server start hone par sirf ek baar 18 rooms aur default admin seed karega (purana data delete nahi hoga)
+  async onModuleInit() {
+    const roomCount = await this.roomRepo.count();
+    if (roomCount === 0) {
+      const initialRooms: Partial<Room>[] = [
+        ...Array.from({ length: 9 }, (_, i) => ({
+          roomNumber: `${101 + i}`,
+          type: 'AC',
+          price: 1500,
+          isBooked: false,
+        })),
+        ...Array.from({ length: 9 }, (_, i) => ({
+          roomNumber: `${110 + i}`,
+          type: 'Non-AC',
+          price: 900,
+          isBooked: false,
+        })),
+      ];
+      await this.roomRepo.save(initialRooms);
+      console.log('✅ 18 Rooms database mein initialize ho gaye!');
+    }
+
+    const adminCount = await this.adminRepo.count();
+    if (adminCount === 0) {
+      await this.adminRepo.save({
+        username: process.env.ADMIN_USER || 'admin',
+        password: process.env.ADMIN_PASS || 'admin123',
+        email: process.env.ADMIN_EMAIL || 'lalankumar2345@gmail.com',
+      });
+      console.log('✅ Default Admin database mein save ho gaya!');
+    }
+  }
+
+  // 1. Sabhi rooms aur kisi specific date ki availability database se nikalein
+  async getAllRooms(selectedDate?: string): Promise<any[]> {
+    const rooms = await this.roomRepo.find({ order: { id: 'ASC' } });
+    const allBookings: any[] = await this.bookingRepo.find({
+      order: { id: 'DESC' },
+    });
+
+    const targetDate =
+      selectedDate ||
+      new Date().toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Kolkata',
+      });
+
+    return rooms.map((room) => {
+      const activeBooking = allBookings.find((b: any) => {
+        const isSameRoom =
+          Number(b.roomId) === Number(room.id) ||
+          String(b.roomNumber || '').trim() === String(room.roomNumber).trim();
+
+        if (!isSameRoom || b.status === 'Checked-Out') return false;
+
+        const bCheckIn = b.checkInDate || b.checkIn || '';
+        const bCheckOut = b.checkOutDate || b.checkOut || '';
+
+        return (
+          (bCheckIn &&
+            bCheckOut &&
+            targetDate >= bCheckIn &&
+            targetDate < bCheckOut) ||
+          room.isBooked
+        );
+      });
+
+      if (activeBooking) {
+        return {
+          ...room,
+          isBooked: true,
+          guestName: activeBooking.guestName,
+          mobileNumber: activeBooking.mobileNumber || activeBooking.mobile || '',
+          checkInDate: activeBooking.checkInDate || activeBooking.checkIn || '',
+          checkOutDate: activeBooking.checkOutDate || activeBooking.checkOut || '',
+          purpose: activeBooking.purpose || 'Normal Stay',
+          transactionId: activeBooking.transactionId || '',
+        };
+      }
+
+      return { ...room, isBooked: false };
+    });
+  }
+
+  // 2. Sabhi bookings database se nikalein (index.hbs aur bookings.hbs ke liye)
+  async getAllBookings(): Promise<any[]> {
+    const allBookings: any[] = await this.bookingRepo.find({
+      order: { id: 'DESC' },
+    });
+
+    return allBookings.map((b: any) => ({
+      ...b,
+      mobileNumber: b.mobileNumber || b.mobile || '',
+      checkInDate: b.checkInDate || b.checkIn || '',
+      checkOutDate: b.checkOutDate || b.checkOut || '',
+      purpose: b.purpose || 'Normal Stay',
+    }));
+  }
+
+  // 3. Naya room book karein aur permanently MySQL/TiDB mein save karein
+  async bookRoom(
+    roomId: number,
+    guestName: string,
+    mobileNumber: string,
+    checkInDate: string,
+    checkOutDate: string,
+    amount: number,
+    paymentMethod: string,
+    transactionId: string,
+    purpose?: string,
+  ): Promise<any> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) {
+      throw new Error('Room nahi mila!');
+    }
+
+    if (!guestName || !checkInDate || !checkOutDate) {
+      throw new Error('Guest ka naam aur Check-in/Check-out date zaroori hai!');
+    }
+
+    const allBookings: any[] = await this.bookingRepo.find();
+    const isAlreadyBooked = allBookings.some((b: any) => {
+      const isSameRoom =
+        Number(b.roomId) === Number(room.id) ||
+        String(b.roomNumber || '').trim() === String(room.roomNumber).trim();
+
+      if (!isSameRoom || b.status === 'Checked-Out') return false;
+
+      const bCheckIn = b.checkInDate || b.checkIn || '';
+      const bCheckOut = b.checkOutDate || b.checkOut || '';
+
+      return checkInDate < bCheckOut && checkOutDate > bCheckIn;
+    });
+
+    if (isAlreadyBooked) {
+      throw new Error(`Room ${room.roomNumber} in dates par pehle se booked hai!`);
+    }
+
+    const cleanPurpose =
+      purpose && purpose.trim() ? purpose.trim() : 'Normal Stay';
+
+    const bookingPayload: any = {
+      roomId: room.id,
+      roomNumber: room.roomNumber,
+      roomType: (room as any).type || (room as any).roomType || 'AC',
+      guestName: guestName.trim(),
+      mobile: mobileNumber.trim(),
+      mobileNumber: mobileNumber.trim(),
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      checkInDate: checkInDate,
+      checkOutDate: checkOutDate,
+      purpose: cleanPurpose,
+      amount: Number(amount) || Number(room.price) || 0,
+      paymentMethod: paymentMethod || 'Online UPI',
+      transactionId: transactionId || '',
+      status: 'Active',
+    };
+
+    const newBooking = this.bookingRepo.create(bookingPayload);
+    const savedBooking = await this.bookingRepo.save(newBooking);
+
+    room.isBooked = true;
+    await this.roomRepo.save(room);
+
+    return savedBooking;
+  }
+
+  // 3B. Admin Payment Verification (PAID / FAILED ko database mein save karein)
+  async updatePaymentStatus(
+    bookingId: number,
+    status: 'PAID' | 'FAILED',
+  ): Promise<void> {
+    const booking: any = await this.bookingRepo.findOne({
+      where: { id: bookingId },
+    });
+    if (!booking) return;
+
+    const cleanTxn = String(booking.transactionId || '')
+      .replace(/^(PENDING:|FAILED:)/, '')
+      .trim();
+
+    if (status === 'PAID') {
+      booking.transactionId = cleanTxn || 'VERIFIED-CASH';
+    } else {
+      booking.transactionId = cleanTxn ? `FAILED:${cleanTxn}` : 'FAILED';
+    }
+
+    await this.bookingRepo.save(booking);
+  }
+
+  // 4. Admin Login validate karein (Database + .env fallback)
+  async validateAdmin(username: string, password: string): Promise<boolean> {
+    const dbAdmin = await this.adminRepo.findOne({ where: { username } });
+    if (dbAdmin && dbAdmin.password === password) {
+      return true;
+    }
+
+    const envUser = process.env.ADMIN_USER || 'admin';
+    const envPass = process.env.ADMIN_PASS || 'admin123';
+    return username === envUser && password === envPass;
+  }
+
+  // 5. Admin Dashboard ke liye 20 saal ki history aur total earning nikalein
+  async getDashboardStats(year?: string) {
+    const currentYear = new Date().getFullYear();
+    const yearsList = Array.from({ length: 20 }, (_, i) =>
+      String(currentYear - i),
+    );
+    const selectedYear = year || 'all';
+
+    const allBookings: any[] = await this.bookingRepo.find({
+      order: { id: 'DESC' },
+    });
+
+    const normalizedBookings = allBookings.map((b: any) => ({
+      ...b,
+      mobile: b.mobile || b.mobileNumber || '',
+      mobileNumber: b.mobileNumber || b.mobile || '',
+      checkIn: b.checkIn || b.checkInDate || '',
+      checkOut: b.checkOut || b.checkOutDate || '',
+      checkInDate: b.checkInDate || b.checkIn || '',
+      checkOutDate: b.checkOutDate || b.checkOut || '',
+      purpose: b.purpose || 'Normal Stay',
+    }));
+
+    const filteredHistory =
+      selectedYear === 'all'
+        ? normalizedBookings
+        : normalizedBookings.filter((b: any) =>
+            String(b.checkIn || '').startsWith(selectedYear),
+          );
+
+    const totalEarning = filteredHistory.reduce(
+      (sum, item: any) => sum + (Number(item.amount) || 0),
+      0,
+    );
+
+    return {
+      history: filteredHistory,
+      totalEarning,
+      yearsList,
+      selectedYear,
+    };
+  }
+
+  // 6. Room Checkout (Khali) karein
+  async checkoutRoom(roomId: number): Promise<void> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (room) {
+      room.isBooked = false;
+      await this.roomRepo.save(room);
+    }
+
+    const allBookings: any[] = await this.bookingRepo.find();
+    for (const b of allBookings) {
+      const isSameRoom =
+        Number(b.roomId) === Number(roomId) ||
+        (room &&
+          String(b.roomNumber || '').trim() === String(room.roomNumber).trim());
+
+      if (isSameRoom && b.status !== 'Checked-Out') {
+        b.status = 'Checked-Out';
+        await this.bookingRepo.save(b);
+      }
+    }
+  }
+
+  // 7. Booking History se record delete karein
+  async deleteBooking(bookingId: number): Promise<void> {
+    const booking: any = await this.bookingRepo.findOne({
+      where: { id: bookingId },
+    });
+    if (booking) {
+      if (booking.status !== 'Checked-Out') {
+        const room = await this.roomRepo.findOne({
+          where: booking.roomId
+            ? { id: Number(booking.roomId) }
+            : { roomNumber: String(booking.roomNumber || '') },
+        });
+        if (room) {
+          await this.checkoutRoom(room.id);
+        }
+      }
+      await this.bookingRepo.delete(bookingId);
+    }
+  }
+
+  // 8. Registered Email par 6-digit OTP bhejein (Nodemailer ke saath)
+  async sendPasswordOtp(email: string): Promise<boolean> {
+    const dbAdmin = await this.adminRepo.findOne({ where: {} });
+    const registeredEmail = (
+      dbAdmin?.email ||
+      process.env.ADMIN_EMAIL ||
+      'lalankumar2345@gmail.com'
+    ).trim();
+
+    if (!email || email.trim().toLowerCase() !== registeredEmail.toLowerCase()) {
+      return false;
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    this.currentOtp = {
+      code: otp,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    };
+
+    console.log(`[Admin Password Reset] OTP for ${email}: ${otp}`);
+
+    const emailPass = (
+      process.env.EMAIL_PASS ||
+      process.env.MAIL_PASS ||
+      ''
+    ).replace(/\s+/g, '');
+
+    if (!emailPass) {
+      console.error('❌ .env file mein EMAIL_PASS set nahi hai!');
+      return true;
+    }
+
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: registeredEmail,
+          pass: emailPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"Hotel Galaxy Palace" <${registeredEmail}>`,
+        to: registeredEmail,
+        subject: 'Admin Password Reset OTP - Hotel Galaxy Palace',
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+            <h2 style="color: #1e3a8a;">Hotel Galaxy Palace & Rest House</h2>
+            <p>Aapka Admin Password Reset karne ke liye 6-digit OTP neeche diya gaya hai:</p>
+            <h1 style="background: #f3f4f6; padding: 12px 20px; display: inline-block; letter-spacing: 5px; color: #16a34a;">${otp}</h1>
+            <p style="color: #666; font-size: 13px;">Yah OTP 10 minute ke liye valid hai.</p>
+          </div>
+        `,
+      });
+      console.log('✅ Gmail par OTP safaltapoorvak bhej diya gaya!');
+    } catch (err: any) {
+      console.error('❌ Gmail Error:', err.message);
+    }
+
+    return true;
+  }
+
+  // 9. OTP verify karke naya password database mein update karein
+  async verifyOtpAndResetPassword(
+    email: string,
+    otp: string,
+    newPassword: string,
+  ): Promise<boolean> {
+    const dbAdmin = await this.adminRepo.findOne({ where: {} });
+    const registeredEmail = (
+      dbAdmin?.email ||
+      process.env.ADMIN_EMAIL ||
+      'lalankumar2345@gmail.com'
+    ).trim();
+
+    if (
+      !this.currentOtp ||
+      email?.trim().toLowerCase() !== registeredEmail.toLowerCase()
+    ) {
+      return false;
+    }
+
+    if (Date.now() > this.currentOtp.expiresAt) {
+      this.currentOtp = null;
+      return false;
+    }
+
+    if (this.currentOtp.code === otp?.trim() && newPassword?.trim()) {
+      if (dbAdmin) {
+        dbAdmin.password = newPassword.trim();
+        await this.adminRepo.save(dbAdmin);
+      }
+      this.currentOtp = null;
+      return true;
+    }
+
+    return false;
+  }
+}
