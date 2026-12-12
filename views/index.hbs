@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Galaxy Palace • Sultanganj</title>
+  <meta name="application-name" content="Galaxy Palace">
+  <meta property="og:site_name" content="Galaxy Palace">
+  <meta property="og:title" content="Hotel Galaxy Palace • Sultanganj">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://galaxy-palace.onrender.com/">
+  <meta name="google-site-verification" content="45v3WnrDykIl6tWBYhhLp9Z6nASdBzS1h2CLj9mqmrY" />
+  <meta name="description" content="Hotel Galaxy Palace & Rest House near Deoghar Railway Over Bridge, Station Road, Sultanganj, Bihar. Book AC & Non-AC rooms online with instant UPI confirmation.">
+  <meta name="keywords" content="Hotel Galaxy Palace Sultanganj, Galaxy Palace Rest House Sultanganj, hotel near Sultanganj railway station, room booking in Sultanganj">
+  <link rel="canonical" href="https://galaxy-palace.onrender.com/">
+
+  <!-- Google Site Name (Galaxy Palace) dikhane ke liye WebSite Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Galaxy Palace",
+    "alternateName": ["Hotel Galaxy Palace", "Galaxy Palace Sultanganj"],
+    "url": "https://galaxy-palace.onrender.com/"
+  }
+  </script>
+
+  <!-- Hotel Details ke liye Hotel Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Hotel",
+    "name": "Hotel Galaxy Palace",
+    "alternateName": "Galaxy Palace Rest House Sultanganj",
+    "url": "https://galaxy-palace.onrender.com/",
+    "logo": "https://galaxy-palace.onrender.com/images/logo.jpeg",
+    "image": "https://galaxy-palace.onrender.com/images/logo.jpeg",
+    "description": "Comfortable AC & Non-AC rooms and party bookings near Deoghar Railway Over Bridge, Station Road, Sultanganj, Bihar.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Near Deoghar Railway Over Bridge, Station Road",
+      "addressLocality": "Sultanganj",
+      "addressRegion": "Bihar",
+      "postalCode": "813213",
+      "addressCountry": "IN"
+    },
+    "starRating": {
+      "@type": "Rating",
+      "ratingValue": "4.8"
+    }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', 'Segoe UI', sans-serif; }
+    
+    /* Desktop: Exact 100vh Single-Screen Fit */
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Header & Navigation */
+    header {
+      background: linear-gradient(90deg, #0b132b 0%, #1c2541 50%, #0b132b 100%) !important;
+      border-bottom: 2px solid #d4af37;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+      padding: 6px 14px;
+      height: 52px;
+      flex-shrink: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    #menuToggleBtn {
+      display: none;
+      background: linear-gradient(135deg, #ffd700, #f59e0b);
+      color: #0b132b;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    nav.nav-menu-items {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    nav a:not(.admin-btn) {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: #f8fafc !important;
+      padding: 4px 8px !important;
+      border-radius: 20px !important;
+      font-size: 11.2px !important;
+      font-weight: 600 !important;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s ease !important;
+      cursor: pointer;
+    }
+
+    nav a:not(.admin-btn):hover,
+    nav a:not(.admin-btn).active {
+      background: linear-gradient(135deg, #ffd700, #f59e0b) !important;
+      color: #0f172a !important;
+      border-color: #ffd700 !important;
+      font-weight: 700 !important;
+      box-shadow: 0 3px 10px rgba(255, 215, 0, 0.4);
+    }
+
+    .admin-btn {
+      background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+      color: #ffffff !important;
+      padding: 4px 10px !important;
+      border-radius: 20px !important;
+      font-size: 11.2px !important;
+      font-weight: 700 !important;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid #fca5a5 !important;
+      margin-left: 2px;
+    }
+
+    /* Home Banner */
+    #home-banner {
+      flex: 1;
+      height: calc(100vh - 84px);
+      text-align: center;
+      padding: 14px 20px;
+      color: white;
+      background: linear-gradient(rgba(11, 19, 43, 0.62), rgba(11, 19, 43, 0.78)), url('/images/banner.jpeg') center center / 100% 100% no-repeat !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-cards-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      max-width: 940px;
+      margin: 0 auto;
+    }
+
+    .hero-feature-card {
+      background: rgba(11, 19, 43, 0.75);
+      backdrop-filter: blur(4px);
+      padding: 14px 16px;
+      border-radius: 12px;
+      width: 265px;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+    }
+
+    /* Sliding Heading */
+    .sliding-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: slideLeft 15s linear infinite;
+    }
+    .sliding-text:hover { animation-play-state: paused; }
+    @keyframes slideLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Main Container & Single-Screen Sections */
+    .container {
+      flex: 1;
+      height: calc(100vh - 84px);
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 6px 14px;
+      display: none;
+      overflow: hidden;
+    }
+
+    .section {
+      background: white;
+      height: 100%;
+      padding: 10px 18px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .section-title {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      text-align: center;
+      color: #0b132b;
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 1px;
+      border-bottom: 2px solid #d4af37;
+      display: inline-block;
+      padding-bottom: 2px;
+      letter-spacing: 0.4px;
+    }
+    .title-wrap { text-align: center; margin-bottom: 6px; flex-shrink: 0; }
+
+    /* =========================================================
+       PREMIUM ATTRACTIVE STYLING FOR ABOUT, HISTORY & PARTY
+       ========================================================= */
+    .about-hero-box {
+      background: linear-gradient(135deg, #0b132b, #1c2541);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border-left: 5px solid #ffd700;
+      margin-bottom: 8px;
+      line-height: 1.42;
+      font-size: 12.5px;
+    }
+    .about-stats-bar {
+      display: flex;
+      justify-content: space-around;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .premium-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+    .lux-feature-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid #d4af37;
+      border-radius: 12px;
+      padding: 9px 13px;
+      box-shadow: 0 4px 12px rgba(11, 19, 43, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lux-feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(11, 19, 43, 0.1);
+    }
+    .lux-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .lux-feature-card h4 {
+      color: #0b132b;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .lux-feature-card p {
+      color: #475569;
+      font-size: 11.5px;
+      line-height: 1.38;
+      margin: 0;
+    }
+    .lux-mini-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      width: fit-content;
+    }
+
+    /* =========================================================
+       2. COLOURFUL LUXURY BOOKING FORM (QR ONLY + STEP LOCK)
+       ========================================================= */
+    .booking-grid-container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 16px;
+      flex: 1;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .luxury-card {
+      background: linear-gradient(160deg, #ffffff 0%, #fffbeb 55%, #fef3c7 100%);
+      border-radius: 13px;
+      padding: 8px 14px;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.12);
+      border: 2px solid #f59e0b;
+      border-top: 4px solid #0b132b;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1.5px dashed rgba(217, 119, 6, 0.35);
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+
+    .card-title-icon {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #0b132b, #1e3a8a);
+      color: #ffd700;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-title-row h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #0b132b;
+      font-weight: 800;
+    }
+
+    .form-group-lux {
+      margin-bottom: 5px;
+      background: #ffffff;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #fde68a;
+    }
+
+    .form-group-lux.room-box { border-left: 4px solid #2563eb; }
+    .form-group-lux.name-box { border-left: 4px solid #d97706; }
+    .form-group-lux.phone-box { border-left: 4px solid #059669; }
+    .form-group-lux.checkin-box { border-left: 4px solid #7c3aed; }
+    .form-group-lux.checkout-box { border-left: 4px solid #e11d48; }
+    .form-group-lux.purpose-box { border-left: 4px solid #2563eb; background: #eff6ff; }
+
+    .form-group-lux label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #0b132b;
+      margin-bottom: 1px;
+      text-transform: uppercase;
+    }
+
+    .lux-input {
+      width: 100%;
+      padding: 4px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      background-color: #f8fafc;
+    }
+
+    .lux-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      background-color: #ffffff;
+    }
+
+    .date-row-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .date-picker-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .date-picker-icon {
+      position: absolute;
+      right: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .hidden-native-date {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    .book-now-primary-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid #ffd700;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 50%, #0b132b 100%);
+      color: #ffd700;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .book-now-primary-btn:hover {
+      background: linear-gradient(135deg, #ffd700 0%, #f59e0b 100%);
+      color: #0b132b;
+      border-color: #0b132b;
+    }
+
+    /* Right Card: Payment Box */
+    .payment-luxury-card {
+      background: linear-gradient(165deg, #0b132b 0%, #1c2541 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 8px 14px;
+      border: 2px solid #d4af37;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .payment-luxury-card .card-title-row {
+      border-bottom-color: rgba(255, 255, 255, 0.16);
+    }
+    .payment-luxury-card .card-title-row h3 { color: #ffffff; }
+
+    .pay-option-box {
+      background: rgba(212, 175, 55, 0.18);
+      border: 1.5px solid #ffd700;
+      border-radius: 8px;
+      padding: 5px 10px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .upi-pill {
+      background: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .upi-pill.gpay { color: #1a73e8; }
+    .upi-pill.phonepe { color: #5f259f; }
+    .upi-pill.paytm { color: #00baf2; }
+
+    .qr-showcase-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+      border: 2px solid #ffd700;
+    }
+
+    .qr-scan-tag {
+      background: #0b132b;
+      color: #ffd700;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .qr-image-wrapper {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto;
+      padding: 3px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-image-wrapper img { width: 100%; height: 100%; object-fit: contain; }
+
+    .upi-id-copy {
+      margin-top: 4px;
+      background: #f1f5f9;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0b132b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .copy-mini-btn {
+      background: #0b132b;
+      color: #ffd700;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .utr-box-wrap { margin-top: 5px; text-align: left; }
+    .utr-box-wrap label { display: block; font-size: 10.5px; font-weight: 700; color: #b91c1c; margin-bottom: 2px; }
+    .utr-box-wrap input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    .confirm-gold-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ffd700 0%, #f59e0b 100%);
+      color: #0b132b;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       3. HISTORY OF SULTANGANJ
+       ========================================================= */
+    .history-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 8px;
+      flex: 1;
+    }
+    .history-era-card {
+      background: #ffffff;
+      padding: 10px 13px;
+      border-radius: 12px;
+      box-shadow: 0 5px 16px rgba(11, 19, 43, 0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .history-art-box {
+      width: 100%;
+      height: 112px;
+      border-radius: 9px;
+      overflow: hidden;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-art-banner {
+      width: 100%;
+      height: 76px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .history-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .history-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #fef3c7;
+      color: #92400e;
+      white-space: nowrap;
+    }
+    .history-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: linear-gradient(90deg, #0b132b 0%, #1c2541 100%);
+      color: #ffffff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      text-align: center;
+      border-bottom: 3px solid #f4b41a;
+    }
+
+    /* =========================================================
+       4. GALLERY GRID
+       ========================================================= */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 7px;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+    .gallery-grid img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: cover;
+      border-radius: 7px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+      transition: transform 0.2s ease;
+    }
+    .gallery-grid img:hover { transform: scale(1.04); z-index: 2; }
+
+    /* =========================================================
+       5. LOCATION & CONTACT
+       ========================================================= */
+    .location-grid-fit {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .map-frame-wrap {
+      flex: 1;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid #f4b41a;
+      min-height: 220px;
+    }
+
+    /* =========================================================
+       6. MONTHLY ROOM OCCUPANCY CALENDAR MATRIX
+       ========================================================= */
+    .occ-wrapper {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      border: 1px solid #e2e8f0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .occ-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid #f1f5f9;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .occ-month-controls { display: flex; align-items: center; gap: 8px; }
+    .occ-month-btn {
+      background: #0b132b;
+      color: #ffd700;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 11.5px;
+    }
+    .occ-month-title { font-size: 15px; font-weight: 800; color: #0b132b; min-width: 140px; text-align: center; }
+
+    .occ-legend { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; }
+    .leg-item { display: flex; align-items: center; gap: 5px; background: #f8fafc; padding: 3px 9px; border-radius: 20px; border: 1px solid #cbd5e1; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .occ-table-scroll {
+      width: 100%;
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .occ-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 1.5px;
+      min-width: 1100px;
+      background: #f8fafc;
+    }
+
+    .occ-table th {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: #0b132b;
+      color: #ffd700;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 1px;
+      text-align: center;
+      border-radius: 3px;
+      height: 20px;
+    }
+
+    .occ-table th.sticky-col,
+    .occ-table td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 7;
+      background: #0b132b;
+      color: #ffd700;
+      font-weight: 800;
+      font-size: 10px;
+      min-width: 88px;
+      text-align: center;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    .occ-table td.sticky-col {
+      z-index: 5;
+      background: #ffffff;
+      color: #0b132b;
+      border: 1px solid #cbd5e1;
+    }
+
+    .occ-cell {
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0;
+      line-height: 1.1;
+      border-radius: 2.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .occ-cell:hover { transform: scale(1.06); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+    .cell-avail { background: #22c55e; color: #ffffff; }
+    .cell-occupied { background: #ef4444; color: #ffffff; }
+    .cell-party { background: #2563eb; color: #ffffff; }
+
+    /* Footer */
+    footer {
+      background-color: #0b132b;
+      color: #e2e8f0;
+      text-align: center;
+      padding: 5px 14px;
+      height: 32px;
+      flex-shrink: 0;
+      border-top: 2px solid #d4af37;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================
+       22-INCH & LARGE SCREEN AUTO-SCALING (1600px+ / Full HD+)
+       ========================================================= */
+    @media (min-width: 1600px) {
+      header {
+        height: 66px !important;
+        padding: 10px 28px !important;
+      }
+      header img {
+        height: 44px !important;
+        width: 44px !important;
+      }
+      header span:first-child {
+        font-size: 20px !important;
+      }
+      header span:last-child {
+        font-size: 10px !important;
+      }
+      nav.nav-menu-items {
+        gap: 7px !important;
+      }
+      nav a:not(.admin-btn),
+      .admin-btn {
+        font-size: 13.5px !important;
+        padding: 6px 13px !important;
+      }
+
+      #home-banner,
+      .container {
+        height: calc(100vh - 106px) !important;
+      }
+
+      .sliding-text {
+        font-size: 46px !important;
+      }
+      #home-banner > p {
+        font-size: 19px !important;
+        max-width: 920px !important;
+        margin-bottom: 26px !important;
+      }
+      .banner-action-btns a {
+        font-size: 17px !important;
+        padding: 14px 32px !important;
+      }
+      .hero-cards-wrap {
+        max-width: 1320px !important;
+        gap: 24px !important;
+      }
+      .hero-feature-card {
+        width: 390px !important;
+        padding: 22px 24px !important;
+      }
+      .hero-feature-card h3 {
+        font-size: 19px !important;
+        margin-bottom: 8px !important;
+      }
+      .hero-feature-card p {
+        font-size: 15px !important;
+      }
+
+      .container {
+        max-width: 96% !important;
+        width: 96% !important;
+        padding: 14px 20px !important;
+      }
+      .section {
+        padding: 18px 28px !important;
+        border-radius: 18px !important;
+      }
+      .title-wrap {
+        margin-bottom: 10px !important;
+      }
+      .section-title {
+        font-size: 26px !important;
+        padding-bottom: 4px !important;
+      }
+      .title-wrap p {
+        font-size: 14.5px !important;
+        margin-top: 4px !important;
+      }
+
+      .about-hero-box {
+        padding: 16px 22px !important;
+        font-size: 15.5px !important;
+        line-height: 1.55 !important;
+        margin-bottom: 12px !important;
+      }
+      .about-hero-box h3 {
+        font-size: 19.5px !important;
+        margin-bottom: 6px !important;
+      }
+      .about-stats-bar {
+        padding: 12px 18px !important;
+        margin-bottom: 12px !important;
+      }
+      .about-stats-bar > div > div:first-child {
+        font-size: 23px !important;
+      }
+      .about-stats-bar > div > div:last-child {
+        font-size: 13.5px !important;
+      }
+      .premium-card-grid {
+        gap: 16px !important;
+      }
+      .lux-feature-card {
+        padding: 15px 18px !important;
+      }
+      .card-art-banner {
+        height: 112px !important;
+        margin-bottom: 10px !important;
+      }
+      .lux-feature-card h4 {
+        font-size: 17.5px !important;
+      }
+      .lux-feature-card p {
+        font-size: 14.5px !important;
+        line-height: 1.48 !important;
+      }
+      .lux-mini-tag {
+        font-size: 12px !important;
+        padding: 3px 10px !important;
+      }
+
+      .booking-grid-container {
+        max-width: 1560px !important;
+        gap: 26px !important;
+      }
+      .luxury-card,
+      .payment-luxury-card {
+        padding: 16px 22px !important;
+      }
+      .card-title-icon {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 16px !important;
+      }
+      .card-title-row h3 {
+        font-size: 17.5px !important;
+      }
+      .form-group-lux {
+        padding: 7px 13px !important;
+        margin-bottom: 8px !important;
+      }
+      .form-group-lux label {
+        font-size: 12px !important;
+        margin-bottom: 3px !important;
+      }
+      .lux-input {
+        padding: 7px 11px !important;
+        font-size: 14.5px !important;
+      }
+      .book-now-primary-btn,
+      .confirm-gold-btn {
+        padding: 12px 16px !important;
+        font-size: 15.5px !important;
+      }
+      .qr-image-wrapper {
+        width: 118px !important;
+        height: 118px !important;
+      }
+      .upi-id-copy {
+        font-size: 13.5px !important;
+        padding: 5px 10px !important;
+      }
+      .utr-box-wrap label {
+        font-size: 12.5px !important;
+      }
+      .utr-box-wrap input {
+        padding: 8px 11px !important;
+        font-size: 14px !important;
+      }
+
+      #history > div:nth-child(2) {
+        padding: 14px 22px !important;
+        margin-bottom: 12px !important;
+      }
+      #history > div:nth-child(2) p {
+        font-size: 15px !important;
+        line-height: 1.55 !important;
+      }
+      .history-cards-grid {
+        gap: 18px !important;
+        margin-bottom: 12px !important;
+      }
+      .history-era-card {
+        padding: 16px 18px !important;
+      }
+      .history-art-box {
+        height: 160px !important;
+        margin-bottom: 10px !important;
+      }
+      .history-pill {
+        font-size: 12px !important;
+      }
+      .history-cards-grid h3 {
+        font-size: 18px !important;
+      }
+      .history-cards-grid p {
+        font-size: 14.5px !important;
+        line-height: 1.48 !important;
+      }
+      .history-stats-strip {
+        padding: 12px 18px !important;
+      }
+      .history-stats-strip strong {
+        font-size: 20px !important;
+      }
+      .history-stats-strip span {
+        font-size: 13.5px !important;
+      }
+
+      .gallery-grid {
+        gap: 12px !important;
+      }
+
+      .location-grid-fit {
+        gap: 24px !important;
+      }
+      .location-grid-fit h3 {
+        font-size: 20px !important;
+      }
+      .location-grid-fit strong {
+        font-size: 15.5px !important;
+      }
+      .location-grid-fit span,
+      .location-grid-fit a {
+        font-size: 15px !important;
+      }
+
+      .occ-month-title {
+        font-size: 18px !important;
+      }
+      .occ-month-btn,
+      .occ-legend {
+        font-size: 13.5px !important;
+      }
+      .occ-table th,
+      .occ-table td.sticky-col {
+        font-size: 12px !important;
+        height: 26px !important;
+      }
+      .occ-cell {
+        font-size: 11.5px !important;
+      }
+
+      footer {
+        height: 40px !important;
+        font-size: 14px !important;
+      }
+    }
+
+    /* =========================================================
+       MOBILE & TABLET RESPONSIVE SETTINGS
+       ========================================================= */
+    @media (max-width: 920px) {
+      html, body {
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+      }
+      header {
+        height: auto !important;
+        flex-wrap: wrap !important;
+        padding: 10px 14px !important;
+        position: sticky;
+        top: 0;
+      }
+      #menuToggleBtn { display: inline-block !important; }
+      nav.nav-menu-items {
+        display: none !important;
+        width: 100% !important;
+        flex-direction: column !important;
+        background: #0b132b;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 12px;
+        border: 1px solid #d4af37;
+        gap: 8px !important;
+      }
+      nav.nav-menu-items.show-menu { display: flex !important; }
+      nav.nav-menu-items a { width: 100% !important; text-align: center !important; padding: 10px !important; font-size: 13.5px !important; }
+
+      #home-banner, .container, .section {
+        height: auto !important;
+        overflow: visible !important;
+      }
+      #home-banner {
+        padding: 28px 14px !important;
+        background-size: cover !important;
+      }
+      .sliding-text {
+        white-space: normal !important;
+        animation: none !important;
+        padding-left: 0 !important;
+        font-size: 23px !important;
+        line-height: 1.35 !important;
+      }
+      .banner-action-btns { width: 100%; }
+      .banner-action-btns a {
+        display: block !important;
+        width: 100% !important;
+        max-width: 310px;
+        margin: 8px auto !important;
+      }
+      .hero-cards-wrap { width: 100%; gap: 10px; }
+      .hero-feature-card { width: 100% !important; max-width: 420px; }
+      .container { padding: 10px !important; }
+      .section { padding: 14px 12px !important; }
+      .about-stats-bar {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px;
+      }
+      .premium-card-grid,
+      .booking-grid-container,
+      .date-row-grid,
+      .history-cards-grid,
+      .location-grid-fit,
+      .history-stats-strip {
+        grid-template-columns: 1fr !important;
+      }
+      .history-stats-strip > div {
+        border-right: none !important;
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+        padding: 6px 0;
+      }
+      .history-stats-strip > div:last-child { border-bottom: none; }
+      .lux-input { padding: 9px 10px !important; font-size: 14px !important; }
+      .map-frame-wrap { height: 270px !important; }
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-rows: auto !important;
+      }
+      .gallery-grid img { height: 150px !important; }
+      .occ-cell { padding: 6px 2px !important; font-size: 11px !important; }
+      footer { height: auto !important; padding: 14px !important; line-height: 1.5; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Mobile Menu Button -->
+  <header>
+    <div onclick="showHome()" style="display: flex; align-items: center; gap: 9px; cursor: pointer; flex-shrink: 0;">
+      <img src="/images/logo.jpeg" alt="Galaxy Palace Logo" style="height: 36px; width: 36px; border-radius: 50%; border: 2px solid #ffcc00; box-shadow: 0 0 10px rgba(255, 204, 0, 0.75); object-fit: cover;">
+      <div style="display: flex; flex-direction: column; line-height: 1.1;">
+        <span style="font-family: 'Cinzel Decorative', Georgia, serif; font-size: 16px; font-weight: 900; background: linear-gradient(to right, #fff3a1, #ffcc00, #e6a800); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.7px; white-space: nowrap;">
+          GALAXY PALACE
+        </span>
+        <span style="font-size: 7.5px; color: #ffe680; letter-spacing: 0.9px; font-weight: bold; text-transform: uppercase; white-space: nowrap;">
+          Hotel &amp; Rest House • Sultanganj
+        </span>
+      </div>
+    </div>
+
+    <button type="button" id="menuToggleBtn" onclick="toggleMobileMenu()">☰ Menu</button>
+
+    <nav id="mobileMenuBox" class="nav-menu-items">
+      <a onclick="showHome()" id="nav-home" class="active">Home</a>
+      <a onclick="openSection('about', this)">1. About</a>
+      <a onclick="openSection('booking-status', this)">2. Room Booking</a>
+      <a onclick="openSection('history', this)">3. History Of Sultanganj</a>
+      <a onclick="openSection('gallery', this)">4. Gallery</a>
+      <a onclick="openSection('location', this)">5. Location</a>
+      <a onclick="openSection('live-availability', this)">6. Live Room Availability</a>
+      <a onclick="openSection('party-function', this)">7. Party / Function</a>
+      <a href="/admin/login" class="admin-btn">Admin Login</a>
+    </nav>
+  </header>
+
+  <!-- Home Banner -->
+  <div id="home-banner">
+    <div style="text-align: center; margin-bottom: 10px;">
+      <div style="display: inline-block; background: linear-gradient(135deg, #28a745, #1e7e34); color: #ffffff; padding: 6px 16px; border-radius: 30px; font-size: 12.5px; font-weight: 700; margin: 3px 6px; border: 1.5px solid #7ee296;">
+        🟢 Rooms Available Today — Instant Online Booking
+      </div>
+
+      <div style="display: inline-block; background: #ffffff; color: #111827; padding: 6px 16px; border-radius: 30px; font-size: 12.5px; font-weight: 700; margin: 3px 6px; border: 2px solid #ffcc00;">
+        <span style="color: #4285F4; font-weight: 900;">G</span><span style="color: #EA4335; font-weight: 900;">o</span><span style="color: #FBBC05; font-weight: 900;">o</span><span style="color: #4285F4; font-weight: 900;">g</span><span style="color: #34A853; font-weight: 900;">l</span><span style="color: #EA4335; font-weight: 900;">e</span>
+        <span style="color: #f59e0b; margin: 0 3px;">★★★★★</span>
+        <span style="color: #0b132b;">4.9/5 (Verified Guest Reviews)</span>
+      </div>
+    </div>
+
+    <div style="overflow: hidden; width: 100%; padding: 2px 0;">
+      <h1 class="sliding-text" style="white-space: nowrap; font-family: 'Cinzel Decorative', Georgia, serif; font-size: 36px; font-weight: 900; letter-spacing: 1.5px; margin: 0 0 6px 0; background: linear-gradient(to right, #ffffff, #ffd700, #fff8dc, #ffd700, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.85));">
+        Welcome to Hotel Galaxy Palace, Sultanganj
+      </h1>
+    </div>
+
+    <p style="font-size: 15px; color: #f8fafc; max-width: 720px; margin: 0 auto 18px auto; line-height: 1.45; text-shadow: 0 2px 6px rgba(0,0,0,0.7);">
+      Experience Royal Comfort, Peaceful Stay &amp; Warm Hospitality Steps Away from <strong>Baba Ajgaibinath Dham</strong> &amp; <strong>Sultanganj Railway Station</strong>.
+    </p>
+
+    <div class="banner-action-btns" style="margin-bottom: 22px;">
+      <a href="javascript:void(0)" onclick="openSection('booking-status', document.querySelectorAll('nav a')[2])" style="background: linear-gradient(135deg, #ffd700, #f59e0b); color: #0b132b; padding: 11px 26px; text-decoration: none; font-weight: 800; font-size: 14.5px; border-radius: 50px; display: inline-block; margin-right: 12px; border: 2px solid #fff3a1; box-shadow: 0 5px 15px rgba(245, 158, 11, 0.45);">
+        🛏️ Book a Room Now
+      </a>
+      <a href="javascript:void(0)" onclick="openSection('live-availability', document.querySelectorAll('nav a')[6])" style="background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 11px 26px; text-decoration: none; font-weight: 700; font-size: 14.5px; border-radius: 50px; display: inline-block; border: 2px solid #6ee7b7; box-shadow: 0 5px 15px rgba(16, 185, 129, 0.45);">
+        📊 Check Live Availability
+      </a>
+    </div>
+
+    <div class="hero-cards-wrap">
+      <div class="hero-feature-card">
+        <h3 style="color: #ffd700; margin: 0 0 5px 0; font-size: 15.5px;">❄️ 18 Luxury AC &amp; Non-AC Rooms</h3>
+        <p style="font-size: 12.5px; margin: 0; color: #e2e8f0; line-height: 1.4;">Spacious, spotless, and thoughtfully furnished rooms crafted for families &amp; pilgrims.</p>
+      </div>
+
+      <div class="hero-feature-card">
+        <h3 style="color: #ffd700; margin: 0 0 5px 0; font-size: 15.5px;">📍 Prime Station Road Location</h3>
+        <p style="font-size: 12.5px; margin: 0; color: #e2e8f0; line-height: 1.4;">Just 2 minutes from Sultanganj Railway Station, Ganga Ghat &amp; Main Market.</p>
+      </div>
+
+      <div class="hero-feature-card">
+        <h3 style="color: #ffd700; margin: 0 0 5px 0; font-size: 15.5px;">🎉 Party &amp; Function Hall</h3>
+        <p style="font-size: 12.5px; margin: 0; color: #e2e8f0; line-height: 1.4;">Celebrate Birthdays, Engagements, Anniversaries &amp; Group Stays with full amenities.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div id="main-container" class="container">
+
+    <!-- Section 1: About (With Attractive Visual Artwork in Every Card) -->
+    <div id="about" class="section" style="background: linear-gradient(135deg, #fffdf7 0%, #f1f5f9 100%);">
+      <div class="title-wrap">
+        <h2 class="section-title">1. About Hotel Galaxy Palace</h2>
+        <p style="color: #64748b; font-size: 12px; font-style: italic;">"Where Spiritual Serenity Meets Modern Royal Comfort in the Heart of Sultanganj"</p>
+      </div>
+
+      <div class="about-hero-box" style="background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 100%); box-shadow: 0 6px 18px rgba(11, 19, 43, 0.15);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;">
+          <h3 style="color: #ffd700; font-size: 15.5px; margin: 0; font-weight: 800;">
+            🙏 A Peaceful Sanctuary on Station Road, Sultanganj
+          </h3>
+          <span style="background: rgba(255, 215, 0, 0.18); border: 1px solid #ffd700; color: #ffd700; font-size: 10.5px; font-weight: 700; padding: 2px 10px; border-radius: 20px;">
+            ⭐ 4.9/5 Rated Hospitality • Check-In: 12 PM | Check-Out: 11 AM
+          </span>
+        </div>
+        <p style="margin: 0; color: #f1f5f9;">
+          Welcome to <strong>Hotel Galaxy Palace &amp; Rest House</strong> — Sultanganj’s premier destination for warmth, hygiene, and trusted comfort. Located right near <strong>Sultanganj Railway Station</strong> and minutes away from <strong>Baba Ajgaibinath Dham</strong> &amp; the holy <strong>Uttarwahini Ganga Ghat</strong>, we offer <strong>18 well-appointed AC &amp; Non-AC rooms</strong> crafted for Kanwariya pilgrims, families, wedding guests, and corporate travelers.
+        </p>
+      </div>
+
+      <div class="about-stats-bar" style="background: #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.04); border: 1px solid #fde68a;">
+        <div>
+          <div style="font-size: 17px; font-weight: 800; color: #0b132b;">18 Rooms</div>
+          <div style="font-size: 11px; color: #64748b; font-weight: 600;">9 AC &amp; 9 Non-AC Deluxe</div>
+        </div>
+        <div>
+          <div style="font-size: 17px; font-weight: 800; color: #d97706;">2 Mins</div>
+          <div style="font-size: 11px; color: #64748b; font-weight: 600;">Walk from Railway Station</div>
+        </div>
+        <div>
+          <div style="font-size: 17px; font-weight: 800; color: #059669;">24×7</div>
+          <div style="font-size: 11px; color: #64748b; font-weight: 600;">Power, RO Water &amp; Front Desk</div>
+        </div>
+        <div>
+          <div style="font-size: 17px; font-weight: 800; color: #2563eb;">100%</div>
+          <div style="font-size: 11px; color: #64748b; font-weight: 600;">CCTV Safe &amp; Family-Friendly</div>
+        </div>
+      </div>
+
+      <div class="premium-card-grid">
+        <!-- Card 1: Luxury Rooms -->
+        <div class="lux-feature-card" style="border-top-color: #2563eb;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <rect x="40" y="38" width="140" height="30" rx="6" fill="#ffffff"/>
+                <rect x="35" y="22" width="14" height="46" rx="4" fill="#ffd700"/>
+                <rect x="54" y="28" width="36" height="14" rx="4" fill="#93c5fd"/>
+                <rect x="96" y="28" width="36" height="14" rx="4" fill="#93c5fd"/>
+                <rect x="205" y="16" width="65" height="22" rx="5" fill="#f8fafc" stroke="#ffd700" stroke-width="1.5"/>
+                <line x1="212" y1="31" x2="263" y2="31" stroke="#38bdf8" stroke-width="2"/>
+                <text x="205" y="56" fill="#ffd700" font-size="11" font-weight="bold" font-family="Poppins, sans-serif">AC &amp; Non-AC</text>
+                <text x="205" y="70" fill="#e0f2fe" font-size="9.5" font-family="Poppins, sans-serif">Plush Comfort</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🛏️ Spacious AC &amp; Non-AC Rooms</h4>
+            </div>
+            <p>Spotless rooms with orthopedic mattresses, fresh linen, LED TV, and modern attached washrooms.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #eff6ff; color: #1d4ed8;">Starting ₹900 / Night</span>
+        </div>
+
+        <!-- Card 2: Prime Location -->
+        <div class="lux-feature-card" style="border-top-color: #d97706;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #92400e, #f59e0b);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <path d="M20 70 Q150 55 280 70" stroke="#fef3c7" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+                <rect x="42" y="26" width="54" height="36" rx="4" fill="#0b132b" stroke="#ffd700" stroke-width="1.5"/>
+                <text x="51" y="47" fill="#ffd700" font-size="10" font-weight="bold" font-family="Poppins, sans-serif">STATION</text>
+                <circle cx="155" cy="34" r="14" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+                <circle cx="155" cy="34" r="5" fill="#ffffff"/>
+                <polygon points="235,18 215,58 255,58" fill="#ffd700"/>
+                <text x="102" y="78" fill="#ffffff" font-size="10" font-weight="bold" font-family="Poppins, sans-serif">2 Mins Walk • Station Road</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🛕 Prime Pilgrimage &amp; Transit Hub</h4>
+            </div>
+            <p>Under Sultanganj–Deoghar Over Bridge—2 mins from Railway Station and 5 mins from Ajgaibinath Temple &amp; Ghat.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #fffbeb; color: #b45309;">Zero Auto Hassle</span>
+        </div>
+
+        <!-- Card 3: 24x7 Utilities -->
+        <div class="lux-feature-card" style="border-top-color: #059669;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #065f46, #10b981);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <polygon points="75,14 55,44 72,44 65,72 92,38 74,38" fill="#ffd700"/>
+                <path d="M135 50 A22 22 0 0 1 175 50" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M143 57 A12 12 0 0 1 167 57" stroke="#a7f3d0" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="155" cy="65" r="3.5" fill="#ffd700"/>
+                <path d="M225 22 C225 22 210 44 210 54 A15 15 0 0 0 240 54 C240 44 225 22 225 22 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="98" y="80" fill="#ecfdf5" font-size="9.5" font-weight="bold" font-family="Poppins, sans-serif">Power • Wi-Fi • RO Water</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>⚡ 24×7 Power, Wi-Fi &amp; RO Water</h4>
+            </div>
+            <p>Uninterrupted silent generator backup, high-speed Wi-Fi, geyser facility, and pure RO drinking water.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #f0fdf4; color: #15803d;">Always On Utilities</span>
+        </div>
+
+        <!-- Card 4: Security & Parking -->
+        <div class="lux-feature-card" style="border-top-color: #7c3aed;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #4c1d95, #7c3aed);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <path d="M85 16 L115 26 L115 46 C115 62 85 72 85 72 C85 72 55 62 55 46 L55 26 Z" fill="#ffd700" stroke="#ffffff" stroke-width="2"/>
+                <polyline points="74,44 82,52 98,34" fill="none" stroke="#0b132b" stroke-width="3.5" stroke-linecap="round"/>
+                <rect x="155" y="24" width="46" height="36" rx="6" fill="#ffffff"/>
+                <text x="171" y="49" fill="#4c1d95" font-size="22" font-weight="900" font-family="Poppins, sans-serif">P</text>
+                <text x="215" y="42" fill="#ffd700" font-size="11" font-weight="bold" font-family="Poppins, sans-serif">CCTV 24×7</text>
+                <text x="215" y="57" fill="#ede9fe" font-size="9.5" font-family="Poppins, sans-serif">Safe Parking</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🛡️ Safe, Secure &amp; Dedicated Parking</h4>
+            </div>
+            <p>24-hour HD CCTV surveillance, ID-verified check-in, peaceful family stay, and secure vehicle parking.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #faf5ff; color: #6d28d9;">Family &amp; Pilgrim Trusted</span>
+        </div>
+
+        <!-- Card 5: Hospitality -->
+        <div class="lux-feature-card" style="border-top-color: #e11d48;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #881337, #e11d48);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <path d="M95 56 A45 34 0 0 1 185 56 Z" fill="#ffd700"/>
+                <rect x="85" y="56" width="110" height="8" rx="4" fill="#0b132b"/>
+                <circle cx="140" cy="18" r="5" fill="#ffffff"/>
+                <text x="82" y="78" fill="#ffe4e6" font-size="10" font-weight="bold" font-family="Poppins, sans-serif">24×7 Reception &amp; Yatra Help</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🛎️ Warm Hospitality &amp; Travel Help</h4>
+            </div>
+            <p>Polite local staff available 24 hours to assist with Ganga Snan, Deoghar cab/auto booking, and meal service.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #fff1f2; color: #be123c;">24×7 Reception Support</span>
+        </div>
+
+        <!-- Card 6: Online UPI & Live Calendar -->
+        <div class="lux-feature-card" style="border-top-color: #0b132b;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #0b132b, #334155);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <rect x="45" y="16" width="54" height="54" rx="6" fill="#ffffff" stroke="#ffd700" stroke-width="2"/>
+                <rect x="53" y="24" width="14" height="14" fill="#0b132b"/>
+                <rect x="77" y="24" width="14" height="14" fill="#0b132b"/>
+                <rect x="53" y="48" width="14" height="14" fill="#0b132b"/>
+                <rect x="75" y="46" width="16" height="16" fill="#22c55e"/>
+                <text x="116" y="38" fill="#ffd700" font-size="12" font-weight="bold" font-family="Poppins, sans-serif">Scan QR &amp; Book</text>
+                <text x="116" y="55" fill="#e2e8f0" font-size="10" font-family="Poppins, sans-serif">Instant PDF Booking Slip</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>💳 Live Calendar &amp; Instant UPI Slip</h4>
+            </div>
+            <p>Check real-time room availability online, pay via any UPI app, and download your instant PDF receipt.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #f1f5f9; color: #0b132b;">Zero Hidden Charges</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: QR Scan & Pay with Step Lock + Purpose -->
+    <div id="booking-status" class="section" style="background: linear-gradient(135deg, #fffdf5 0%, #f1f5f9 100%);">
+      <div class="title-wrap">
+        <h2 class="section-title">2. Instant Room Reservation</h2>
+        <p style="color: #475569; font-size: 12px;">Step 1: Fill Guest Details &amp; Purpose → Step 2: Scan QR &amp; Pay → Step 3: Download Slip</p>
+      </div>
+
+      <form id="bookingForm" action="/book" method="POST" onsubmit="handleBookingSubmit(event)" class="booking-grid-container">
+        
+        <!-- STEP 1: GUEST & STAY DETAILS -->
+        <div class="luxury-card" id="step1Card">
+          <div>
+            <div class="card-title-row">
+              <div class="card-title-icon">1</div>
+              <div>
+                <h3>Step 1: Guest &amp; Stay Details</h3>
+                <span style="font-size: 10px; color: #b45309; font-weight: 600;">Fill staying guest details, dates &amp; purpose, then click Proceed to Pay Now</span>
+              </div>
+            </div>
+
+            <div class="form-group-lux room-box">
+              <label for="roomId">🛏️ Select Room:</label>
+              <select id="roomId" name="roomId" class="lux-input" onchange="resetPaymentStep()" required>
+                <option value="">-- Choose Your Room --</option>
+                {{#each rooms}}
+                  <option value="{{this.id}}" data-room="{{this.roomNumber}}" data-type="{{this.type}}" data-price="{{this.price}}">Room {{this.roomNumber}} ({{this.type}} - ₹{{this.price}}/night)</option>
+                {{/each}}
+              </select>
+            </div>
+
+            <div class="form-group-lux name-box">
+              <label for="guestName">👤 Guest Full Name:</label>
+              <input type="text" id="guestName" name="guestName" class="lux-input" placeholder="Enter Full Name (as per ID)" oninput="resetPaymentStep()" required>
+            </div>
+
+            <div class="form-group-lux phone-box">
+              <label for="guestPhone">📱 Guest Contact / WhatsApp Number:</label>
+              <input type="tel" id="guestPhone" name="mobileNumber" class="lux-input" maxlength="10" pattern="[0-9]{10}" placeholder="Enter guest's 10-digit contact number" oninput="resetPaymentStep()" required>
+            </div>
+
+            <div class="date-row-grid">
+              <div class="form-group-lux checkin-box">
+                <label for="bookCheckInText">📅 Check-in (DD-MM-YYYY):</label>
+                <div class="date-picker-wrapper">
+                  <input type="text" id="bookCheckInText" class="lux-input" placeholder="DD-MM-YYYY" readonly onclick="openNativePicker('bookCheckIn')" style="cursor: pointer; padding-right: 30px;" required>
+                  <span class="date-picker-icon" onclick="openNativePicker('bookCheckIn')">📅</span>
+                  <input type="date" id="bookCheckIn" name="checkInDate" class="hidden-native-date" onchange="syncIndianDate('bookCheckIn', 'bookCheckInText'); resetPaymentStep();" required>
+                </div>
+              </div>
+
+              <div class="form-group-lux checkout-box">
+                <label for="bookCheckOutText">🏁 Check-out (DD-MM-YYYY):</label>
+                <div class="date-picker-wrapper">
+                  <input type="text" id="bookCheckOutText" class="lux-input" placeholder="DD-MM-YYYY" readonly onclick="openNativePicker('bookCheckOut')" style="cursor: pointer; padding-right: 30px;" required>
+                  <span class="date-picker-icon" onclick="openNativePicker('bookCheckOut')">📅</span>
+                  <input type="date" id="bookCheckOut" name="checkOutDate" class="hidden-native-date" onchange="syncIndianDate('bookCheckOut', 'bookCheckOutText'); resetPaymentStep();" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group-lux purpose-box">
+              <label for="bookingPurpose">🎯 Purpose of Booking:</label>
+              <select id="bookingPurpose" name="purpose" class="lux-input" onchange="resetPaymentStep()" required>
+                <option value="Normal Stay">🛏️ Normal Stay (Family / Pilgrim / Business)</option>
+                <option value="Party / Function">🎉 Party / Function (Birthday, Engagement, Marriage, Event)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="proceedPayBtn" onclick="unlockPaymentStep()" class="book-now-primary-btn">
+            💳 PROCEED TO PAY NOW →
+          </button>
+        </div>
+
+        <!-- STEP 2: QR SCAN & PAY (LOCKED UNTIL STEP 1 IS COMPLETED) -->
+        <div class="payment-luxury-card" id="step2PaymentCard" style="position: relative; opacity: 0.45; pointer-events: none; transition: all 0.25s ease;">
+          
+          <!-- Lock Overlay -->
+          <div id="paymentLockOverlay" style="position: absolute; inset: 0; background: rgba(11, 19, 43, 0.85); border-radius: 11px; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;">
+            <div style="font-size: 32px; margin-bottom: 6px;">🔒</div>
+            <div style="color: #ffd700; font-weight: 800; font-size: 14px;">Step 2: QR Payment Locked</div>
+            <p style="color: #e2e8f0; font-size: 11.5px; margin-top: 4px; max-width: 240px;">
+              Please complete Step 1 (Room, Name, Mobile, Dates &amp; Purpose) on the left and click <strong>"PROCEED TO PAY NOW"</strong> first.
+            </p>
+          </div>
+
+          <div>
+            <div class="card-title-row">
+              <div class="card-title-icon" style="background: #ffd700; color: #0b132b;">2</div>
+              <div>
+                <h3>Step 2: Scan QR &amp; Pay</h3>
+                <span id="payableSummaryText" style="font-size: 11px; color: #ffd700; font-weight: 700;">Total Payable: ₹0</span>
+              </div>
+            </div>
+
+            <div class="pay-option-box">
+              <div style="display: flex; align-items: center; gap: 7px; font-weight: 600;">
+                <input type="radio" id="payRadioUpi" name="paymentMethod" value="PhonePe / Google Pay" checked style="accent-color: #ffd700;">
+                <span>Scan &amp; Pay (Any UPI App)</span>
+              </div>
+              <div style="display: flex; gap: 4px;">
+                <span class="upi-pill gpay">GPay</span>
+                <span class="upi-pill phonepe">PhonePe</span>
+                <span class="upi-pill paytm">Paytm</span>
+              </div>
+            </div>
+
+            <!-- QR Code & Payer Mobile Box -->
+            <div id="scanQrBox" class="qr-showcase-box">
+              <span class="qr-scan-tag">SCAN QR &amp; PAY EXACT AMOUNT</span>
+              <div class="qr-image-wrapper">
+                <img src="/images/upi-qr.jpeg" alt="Hotel Galaxy QR Code">
+              </div>
+
+              <div class="upi-id-copy">
+                <span>UPI ID: <b id="upi-text">hotelgalaxy@upi</b></span>
+                <button type="button" class="copy-mini-btn" onclick="copyUpiId()">Copy</button>
+              </div>
+
+              <div class="utr-box-wrap">
+                <label for="paymentMobileInput">📱 Paid By — Payer's UPI Mobile No. (10 Digits) *:</label>
+                <input type="tel" id="paymentMobileInput" name="transactionId" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number used for UPI payment (any payer)" oninput="checkPaymentMobileReady()" required>
+                <span style="font-size: 9.5px; color: #475569; display: block; margin-top: 2px;">
+                  Can be the guest's number or any family/friend's number used to make the UPI payment.
+                </span>
+              </div>
+
+              <!-- RECEIPT DOWNLOAD OPTION -->
+              <div id="receiptUnlockBadge" style="display: none; margin-top: 5px; background: #dcfce7; border: 1.5px solid #16a34a; color: #15803d; padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700;">
+                ✅ Payer Mobile Recorded! Click below to download your Booking Slip.
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="finalConfirmBtn" class="confirm-gold-btn" style="background: #64748b; color: #ffffff;">
+            🔒 ENTER PAYER'S UPI MOBILE NUMBER FIRST
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Section 3: History of Sultanganj (With Shiva, Kanwar & Sultanganj Buddha Artwork) -->
+    <div id="history" class="section" style="background: linear-gradient(135deg, #fffdf7 0%, #f5efe2 100%);">
+      <div class="title-wrap">
+        <h2 class="section-title">3. Sacred History of Sultanganj</h2>
+        <p style="color: #475569; font-size: 12px;">A timeless confluence of Lord Shiva’s mythology, the north-flowing Uttarvahini Ganga, and ancient Buddhist heritage in Bhagalpur, Bihar.</p>
+      </div>
+
+      <div style="background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%); border-left: 5px solid #d4af37; border-right: 5px solid #0b132b; padding: 9px 16px; border-radius: 12px; box-shadow: 0 5px 16px rgba(11, 19, 43, 0.07); margin-bottom: 8px;">
+        <div style="font-size: 12.5px; font-weight: 800; color: #0b132b; margin-bottom: 2px;">
+          🌊 Why is the Ganga Sacred Here? — The Legend of Sage Jahnu &amp; Jahnavi
+        </div>
+        <p style="margin: 0; color: #334155; font-size: 12px; line-height: 1.45; text-align: justify;">
+          Situated in the Bhagalpur district of Bihar, <strong>Sultanganj</strong> is one of the rarest places in India where the holy River Ganga turns and flows <strong>northward (Uttarvahini)</strong>. According to ancient Puranic scriptures, when King Bhagiratha led the Ganga toward the sea, her surging waters disturbed the deep meditation of <strong style="color: #0b132b;">Maharishi Jahnu</strong> on a granite rock here. In anger, the sage drank the entire river, and upon Bhagiratha’s prayers, released her from his ear—bestowing upon Ganga her revered name, <strong style="color: #b45309;">“Jahnavi”</strong>.
+        </p>
+      </div>
+
+      <div class="history-cards-grid">
+        <!-- Card 1: Lord Shiva / Baba Ajgaibinath Dham -->
+        <div class="history-era-card" style="border-top: 4px solid #0b132b;">
+          <div>
+            <div class="history-art-box" style="border: 1.5px solid #cbd5e1; background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 55%, #312e81 100%);">
+              <svg viewBox="0 0 320 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <radialGradient id="shivaGlow" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="#ffd700" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#0b132b" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="320" height="120" fill="url(#shivaGlow)"/>
+                <path d="M188 18 A14 14 0 1 0 202 32 A11 11 0 1 1 188 18 Z" fill="#fef08a"/>
+                <line x1="112" y1="14" x2="112" y2="108" stroke="#ffd700" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M101 34 C101 22, 106 18, 106 18 M123 34 C123 22, 118 18, 118 18 M101 34 Q112 42 123 34" fill="none" stroke="#ffd700" stroke-width="3" stroke-linecap="round"/>
+                <polygon points="103,52 121,52 112,60" fill="#f59e0b"/>
+                <polygon points="103,68 121,68 112,60" fill="#f59e0b"/>
+                <path d="M144 86 L144 46 A16 16 0 0 1 176 46 L176 86 Z" fill="#1e293b" stroke="#ffd700" stroke-width="2"/>
+                <path d="M150 48 Q160 51 170 48 M150 54 Q160 57 170 54 M150 60 Q160 63 170 60" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <circle cx="160" cy="54" r="2.2" fill="#ef4444"/>
+                <ellipse cx="160" cy="88" rx="34" ry="8" fill="#334155" stroke="#ffd700" stroke-width="1.8"/>
+                <rect x="130" y="92" width="60" height="12" rx="4" fill="#0f172a" stroke="#d4af37" stroke-width="1.5"/>
+                <path d="M20 110 Q60 104 100 110 T180 110 T260 110 T310 110" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+                <text x="235" y="62" fill="#ffd700" font-size="11" font-weight="bold" font-family="Poppins, sans-serif">ॐ नमः शिवाय</text>
+                <text x="215" y="78" fill="#e2e8f0" font-size="9.5" font-family="Poppins, sans-serif">Ajgaibinath Dham</text>
+              </svg>
+            </div>
+            <div class="history-badge-row">
+              <h3 style="font-size: 14.5px; color: #0b132b; margin: 0; font-weight: 800;">🕉️ Baba Ajgaibinath Dham</h3>
+              <span class="history-pill">Sacred Shiva Temple</span>
+            </div>
+            <p style="font-size: 11.5px; color: #475569; line-height: 1.4; margin: 2px 0 0 0;">
+              Perched atop a natural granite island mid-river, this ancient Swayambhu Shiva temple features centuries-old rock-cut carvings. Devotees perform sacred Jalabhishek here before starting their pilgrimage.
+            </p>
+          </div>
+          <div style="margin-top: 6px; font-size: 10.5px; font-weight: 700; color: #1e3a8a;">📍 5 Mins from Hotel Galaxy Palace</div>
+        </div>
+
+        <!-- Card 2: Shravani Mela & Kanwar Yatra -->
+        <div class="history-era-card" style="border-top: 4px solid #d97706;">
+          <div>
+            <div class="history-art-box" style="border: 1.5px solid #fde68a; background: linear-gradient(135deg, #7c2d12 0%, #c2410c 55%, #f59e0b 100%);">
+              <svg viewBox="0 0 320 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <circle cx="255" cy="32" r="22" fill="#fef08a" opacity="0.85"/>
+                <path d="M70 46 Q160 34 250 46" stroke="#fef3c7" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <line x1="85" y1="45" x2="85" y2="66" stroke="#fde68a" stroke-width="2"/>
+                <circle cx="85" cy="74" r="11" fill="#dc2626" stroke="#ffd700" stroke-width="2"/>
+                <line x1="235" y1="45" x2="235" y2="66" stroke="#fde68a" stroke-width="2"/>
+                <circle cx="235" cy="74" r="11" fill="#dc2626" stroke="#ffd700" stroke-width="2"/>
+                <polygon points="160,18 142,48 178,48" fill="#ffd700"/>
+                <rect x="145" y="48" width="30" height="36" fill="#fffbeb" opacity="0.9"/>
+                <path d="M0 94 Q40 86 80 94 T160 94 T240 94 T320 94 L320 120 L0 120 Z" fill="#0284c7"/>
+                <path d="M0 105 Q40 98 80 105 T160 105 T240 105 T320 105" stroke="#bae6fd" stroke-width="2" fill="none"/>
+                <text x="115" y="113" fill="#ffffff" font-size="10.5" font-weight="bold" font-family="Poppins, sans-serif">बोल बम • 105 KM Yatra</text>
+              </svg>
+            </div>
+            <div class="history-badge-row">
+              <h3 style="font-size: 14.5px; color: #0b132b; margin: 0; font-weight: 800;">🚶‍♂️ Shravani Mela &amp; Kanwar</h3>
+              <span class="history-pill">105 KM Sacred Yatra</span>
+            </div>
+            <p style="font-size: 11.5px; color: #475569; line-height: 1.4; margin: 2px 0 0 0;">
+              Every monsoon (Shravan month), millions of saffron-clad <strong>Kanwariyas</strong> gather at Sultanganj’s Uttarvahini Ghat to collect holy Gangajal and walk <strong>105 km barefoot</strong> to Baba Baidyanath Dham, Deoghar.
+            </p>
+          </div>
+          <div style="margin-top: 6px; font-size: 10.5px; font-weight: 700; color: #b45309;">🚩 Gateway to Baba Baidyanath Dham</div>
+        </div>
+
+        <!-- Card 3: The Famous Sultanganj Buddha -->
+        <div class="history-era-card" style="border-top: 4px solid #059669;">
+          <div>
+            <div class="history-art-box" style="border: 1.5px solid #bbf7d0; background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0f766e 100%);">
+              <svg viewBox="0 0 320 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <circle cx="110" cy="46" r="30" fill="#ffd700" opacity="0.22" stroke="#ffd700" stroke-width="2" stroke-dasharray="4 3"/>
+                <circle cx="110" cy="46" r="21" fill="#fde047" opacity="0.25"/>
+                <circle cx="110" cy="24" r="5" fill="#f59e0b"/>
+                <circle cx="110" cy="35" r="10" fill="#fbbf24"/>
+                <path d="M88 52 Q110 45 132 52 L136 96 L84 96 Z" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+                <path d="M92 62 Q110 70 128 62 M90 73 Q110 81 130 73 M88 84 Q110 92 132 84" stroke="#fef08a" stroke-width="1.3" fill="none"/>
+                <ellipse cx="132" cy="60" rx="4.5" ry="6.5" fill="#fbbf24"/>
+                <ellipse cx="110" cy="100" rx="34" ry="7" fill="#10b981" stroke="#fef08a" stroke-width="1.5"/>
+                <rect x="82" y="105" width="56" height="9" rx="3" fill="#065f46" stroke="#ffd700" stroke-width="1.2"/>
+                <text x="165" y="46" fill="#ffd700" font-size="12" font-weight="bold" font-family="Poppins, sans-serif">Sultanganj Buddha</text>
+                <text x="165" y="64" fill="#ecfdf5" font-size="10" font-family="Poppins, sans-serif">• 7.5 Ft Copper Statue</text>
+                <text x="165" y="80" fill="#ecfdf5" font-size="10" font-family="Poppins, sans-serif">• 500–700 AD (Gupta Era)</text>
+                <text x="165" y="96" fill="#a7f3d0" font-size="9.5" font-family="Poppins, sans-serif">• Discovered in 1861</text>
+              </svg>
+            </div>
+            <div class="history-badge-row">
+              <h3 style="font-size: 14.5px; color: #0b132b; margin: 0; font-weight: 800;">🏛️ Sultanganj Buddha Statue</h3>
+              <span class="history-pill">500–700 AD Heritage</span>
+            </div>
+            <p style="font-size: 11.5px; color: #475569; line-height: 1.4; margin: 2px 0 0 0;">
+              Discovered in 1861, this magnificent <strong>7.5-foot tall, 500 kg copper statue of Lord Buddha</strong> (Gupta–Pala era) is preserved in Birmingham Museum, UK, as a masterpiece of ancient Indian metallurgy.
+            </p>
+          </div>
+          <div style="margin-top: 6px; font-size: 10.5px; font-weight: 700; color: #15803d;">🌏 Globally Renowned Heritage Site</div>
+        </div>
+      </div>
+
+      <div class="history-stats-strip" style="background: linear-gradient(90deg, #0b132b 0%, #1e3a8a 50%, #0b132b 100%);">
+        <div style="border-right: 1px solid rgba(255,255,255,0.2);">
+          <strong style="display: block; font-size: 15px; color: #ffd700;">Uttarvahini Ganga</strong>
+          <span style="font-size: 11px; color: #e2e8f0;">Rare North-Flowing Sacred River</span>
+        </div>
+        <div style="border-right: 1px solid rgba(255,255,255,0.2);">
+          <strong style="display: block; font-size: 15px; color: #ffd700;">105 KM Yatra</strong>
+          <span style="font-size: 11px; color: #e2e8f0;">Sultanganj to Deoghar Dham</span>
+        </div>
+        <div>
+          <strong style="display: block; font-size: 15px; color: #ffd700;">1,500+ Years</strong>
+          <span style="font-size: 11px; color: #e2e8f0;">Ancient Shaiva &amp; Buddhist Legacy</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Gallery -->
+    <div id="gallery" class="section">
+      <div class="title-wrap">
+        <h2 class="section-title">4. Hotel &amp; Rooms Photo Gallery</h2>
+        <p style="color: #64748b; font-size: 11.5px;">Take a closer look at our comfortable rooms, interiors, and facilities</p>
+      </div>
+      <div class="gallery-grid">
+        <img src="/images/g1.jpeg" alt="Hotel Galaxy Palace Photo 1">
+        <img src="/images/g2.jpeg" alt="Hotel Galaxy Palace Photo 2">
+        <img src="/images/g3.jpeg" alt="Hotel Galaxy Palace Photo 3">
+        <img src="/images/g4.jpeg" alt="Hotel Galaxy Palace Photo 4">
+        <img src="/images/g5.jpeg" alt="Hotel Galaxy Palace Photo 5">
+        <img src="/images/g6.jpeg" alt="Hotel Galaxy Palace Photo 6">
+        <img src="/images/g7.jpeg" alt="Hotel Galaxy Palace Photo 7">
+        <img src="/images/g8.jpeg" alt="Hotel Galaxy Palace Photo 8">
+        <img src="/images/g9.jpeg" alt="Hotel Galaxy Palace Photo 9">
+        <img src="/images/g10.jpeg" alt="Hotel Galaxy Palace Photo 10">
+        <img src="/images/g11.jpeg" alt="Hotel Galaxy Palace Photo 11">
+        <img src="/images/g12.jpeg" alt="Hotel Galaxy Palace Photo 12">
+        <img src="/images/g13.jpeg" alt="Hotel Galaxy Palace Photo 13">
+        <img src="/images/g14.jpeg" alt="Hotel Galaxy Palace Photo 14">
+        <img src="/images/g15.jpeg" alt="Hotel Galaxy Palace Photo 15">
+        <img src="/images/g16.jpeg" alt="Hotel Galaxy Palace Photo 16">
+        <img src="/images/g17.jpeg" alt="Hotel Galaxy Palace Photo 17">
+        <img src="/images/g18.jpeg" alt="Hotel Galaxy Palace Photo 18">
+        <img src="/images/g19.jpeg" alt="Hotel Galaxy Palace Photo 19">
+        <img src="/images/g20.jpeg" alt="Hotel Galaxy Palace Photo 20">
+      </div>
+    </div>
+
+    <!-- Section 5: Location & Contact -->
+    <div id="location" class="section" style="background: linear-gradient(135deg, #fffdf7 0%, #f5efe2 100%);">
+      <div class="title-wrap">
+        <h2 class="section-title">5. Location &amp; 24×7 Contact</h2>
+      </div>
+
+      <div class="location-grid-fit">
+        <div style="background: #ffffff; padding: 14px 18px; border-radius: 13px; box-shadow: 0 6px 20px rgba(11, 19, 43, 0.08); border-top: 4px solid #f4b41a; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16.5px; color: #0b132b; margin: 0 0 8px 0; font-weight: 800; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+              Galaxy Palace Hotel &amp; Rest House
+            </h3>
+
+            <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+              <div style="min-width: 30px; height: 30px; background: #0b132b; color: #ffd700; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px;">🏨</div>
+              <div>
+                <strong style="display: block; color: #0b132b; font-size: 13px;">Hotel Address</strong>
+                <span style="color: #475569; font-size: 12px; line-height: 1.38; display: block;">
+                  Near Petrol Pump, Under Sultanganj–Deoghar Over Bridge, Station Road, Sultanganj, Bhagalpur, Bihar – 813213
+                </span>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+              <div style="min-width: 30px; height: 30px; background: #0b132b; color: #ffd700; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px;">📞</div>
+              <div>
+                <strong style="display: block; color: #0b132b; font-size: 13px;">24×7 Reception &amp; Booking Desk</strong>
+                <a href="tel:+918709795399" style="color: #b8860b; font-size: 14px; font-weight: 700; text-decoration: none;">+91 87097 95399</a>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+              <div style="min-width: 30px; height: 30px; background: #0b132b; color: #ffd700; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px;">✉️</div>
+              <div>
+                <strong style="display: block; color: #0b132b; font-size: 13px;">Official Email</strong>
+                <a href="mailto:hotelgalaxysultanganj@gmail.com" style="color: #475569; font-size: 12px; text-decoration: none;">hotelgalaxysultanganj@gmail.com</a>
+              </div>
+            </div>
+
+            <div style="background: #fdfaf2; border: 1px dashed #f4b41a; padding: 7px 10px; border-radius: 8px; font-size: 11.8px; color: #334155;">
+              <strong style="color: #0b132b;">🚉 Nearby:</strong> Sultanganj Railway Station (2 mins) • Baba Ajgaibinath Temple &amp; Ganga Ghat (5 mins)
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+            <a href="tel:+918709795399" style="background: #0b132b; color: #ffd700; text-align: center; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 12.5px; text-decoration: none;">📞 Call Now</a>
+            <a href="https://wa.me/918709795399?text=Hello%20Galaxy%20Palace%20Sultanganj,%20I%20want%20to%20enquire%20about%20room%20booking." target="_blank" style="background: #25D366; color: #ffffff; text-align: center; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 12.5px; text-decoration: none;">💬 WhatsApp Us</a>
+          </div>
+        </div>
+
+        <div style="background: #ffffff; padding: 10px; border-radius: 13px; box-shadow: 0 6px 20px rgba(11, 19, 43, 0.08); border-top: 4px solid #0b132b; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-weight: 700; color: #0b132b; font-size: 13.5px;">🗺️ Live Google Map Location</span>
+            <span style="background: #fff3cd; color: #856404; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px;">⭐ 4.9 Rated</span>
+          </div>
+          <div class="map-frame-wrap">
+            <iframe src="https://www.google.com/maps?q=Galaxy+Palace+Rest+House+Sultanganj&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 6: Monthly Room Occupancy Calendar Matrix -->
+    <div id="live-availability" class="section">
+      <div class="title-wrap">
+        <h2 class="section-title">📅 6. Room Booking Status &amp; Occupancy Calendar</h2>
+        <p style="color: #64748b; font-size: 11.5px;">Green = Available (Click any green box to book) • Red = Occupied • Blue = Party / Function</p>
+      </div>
+
+      <div class="occ-wrapper">
+        <div class="occ-topbar">
+          <div class="occ-month-controls">
+            <button type="button" class="occ-month-btn" onclick="changeOccMonth(-1)">◀ Prev</button>
+            <div class="occ-month-title" id="occMonthLabel">December 2026</div>
+            <button type="button" class="occ-month-btn" onclick="changeOccMonth(1)">Next ▶</button>
+          </div>
+
+          <div class="occ-legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#22c55e;"></span> Available</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span> Occupied</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span> Party / Function</span>
+          </div>
+        </div>
+
+        <div class="occ-table-scroll">
+          <table class="occ-table" id="occupancyTable">
+            <thead id="occTableHead"></thead>
+            <tbody id="occTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 7: Party / Function & Banquet Hall (With Attractive Visual Artwork in Every Card) -->
+    <div id="party-function" class="section" style="background: linear-gradient(135deg, #eff6ff 0%, #fffdf7 100%);">
+      <div class="title-wrap">
+        <h2 class="section-title">🎉 7. Party, Banquet &amp; Function Hall</h2>
+        <p style="color: #475569; font-size: 12px;">Celebrate Birthdays, Engagements, Tilak / Haldi Ceremonies, Anniversaries &amp; Corporate Events in Royal Style</p>
+      </div>
+
+      <div class="about-hero-box" style="background: linear-gradient(135deg, #0b132b 0%, #1d4ed8 100%); border-left: 5px solid #ffd700; box-shadow: 0 6px 18px rgba(29, 78, 216, 0.18);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;">
+          <h3 style="color: #ffd700; font-size: 15.5px; margin: 0; font-weight: 800;">
+            ✨ Host Memorable Celebrations with Stay &amp; Hall Packages at Sultanganj
+          </h3>
+          <span style="background: #2563eb; border: 1px solid #93c5fd; color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 10px; border-radius: 20px;">
+            🔵 Party Bookings Highlighted in Blue on Live Calendar
+          </span>
+        </div>
+        <p style="margin: 0; color: #f8fafc;">
+          Whether you are hosting a grand <strong>Birthday Bash</strong>, <strong>Ring Ceremony / Engagement</strong>, <strong>Tilak &amp; Haldi Function</strong>, <strong>Marriage Anniversary</strong>, or <strong>Business Seminar</strong>, Hotel Galaxy Palace offers customizable event space combined with <strong>18 AC &amp; Non-AC guest rooms</strong>—so your guests celebrate and stay comfortably under one roof.
+        </p>
+      </div>
+
+      <div class="premium-card-grid">
+        <!-- Card 1: Birthday & Anniversary -->
+        <div class="lux-feature-card" style="border-top-color: #ec4899;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #831843, #ec4899);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <circle cx="55" cy="30" r="14" fill="#ffd700" opacity="0.9"/>
+                <circle cx="80" cy="24" r="12" fill="#38bdf8" opacity="0.9"/>
+                <circle cx="235" cy="28" r="14" fill="#a855f7" opacity="0.9"/>
+                <rect x="115" y="42" width="70" height="26" rx="5" fill="#fff1f2" stroke="#ffd700" stroke-width="2"/>
+                <rect x="128" y="28" width="44" height="14" rx="3" fill="#fbcfe8"/>
+                <line x1="150" y1="16" x2="150" y2="28" stroke="#ffd700" stroke-width="3"/>
+                <circle cx="150" cy="13" r="3.5" fill="#fef08a"/>
+                <text x="92" y="80" fill="#ffffff" font-size="9.5" font-weight="bold" font-family="Poppins, sans-serif">Birthday &amp; Anniversary</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🎂 Birthday &amp; Anniversary Parties</h4>
+            </div>
+            <p>Vibrant balloon, LED &amp; floral theme backdrops, cake table setup, sound system, and cozy seating for guests.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #fdf2f8; color: #be185d;">Custom Theme Decor</span>
+        </div>
+
+        <!-- Card 2: Engagement, Tilak & Haldi -->
+        <div class="lux-feature-card" style="border-top-color: #f59e0b;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #78350f, #f59e0b);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <circle cx="136" cy="44" r="18" fill="none" stroke="#ffd700" stroke-width="4"/>
+                <circle cx="164" cy="44" r="18" fill="none" stroke="#fef08a" stroke-width="4"/>
+                <polygon points="136,18 130,26 142,26" fill="#38bdf8"/>
+                <path d="M30 12 Q150 32 270 12" stroke="#ffd700" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/>
+                <text x="85" y="78" fill="#fffbeb" font-size="9.5" font-weight="bold" font-family="Poppins, sans-serif">Engagement • Tilak • Haldi</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>💍 Engagement, Tilak &amp; Haldi</h4>
+            </div>
+            <p>Royal stage arrangement, traditional marigold &amp; drape lighting, and comfortable AC rooms for relatives.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #fffbeb; color: #b45309;">Pre-Wedding Special</span>
+        </div>
+
+        <!-- Card 3: Corporate Meetings -->
+        <div class="lux-feature-card" style="border-top-color: #2563eb;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #1e3a8a, #2563eb);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <rect x="95" y="16" width="110" height="44" rx="5" fill="#ffffff" stroke="#ffd700" stroke-width="2"/>
+                <rect x="110" y="38" width="12" height="16" fill="#2563eb"/>
+                <rect x="132" y="30" width="12" height="24" fill="#10b981"/>
+                <rect x="154" y="24" width="12" height="30" fill="#f59e0b"/>
+                <rect x="176" y="20" width="12" height="34" fill="#ef4444"/>
+                <text x="88" y="76" fill="#dbeafe" font-size="9.5" font-weight="bold" font-family="Poppins, sans-serif">AC Seminar &amp; Meetings</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🏢 Corporate Meetings &amp; Seminars</h4>
+            </div>
+            <p>Disturbance-free AC setup with high-speed Wi-Fi, power backup, and tea/coffee/snacks service for teams.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #eff6ff; color: #1d4ed8;">Station Road Connectivity</span>
+        </div>
+
+        <!-- Card 4: Hygienic Catering -->
+        <div class="lux-feature-card" style="border-top-color: #16a34a;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #14532d, #16a34a);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <circle cx="150" cy="42" r="26" fill="#ffffff" stroke="#ffd700" stroke-width="2.5"/>
+                <circle cx="150" cy="42" r="18" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+                <circle cx="143" cy="36" r="4" fill="#f59e0b"/>
+                <circle cx="157" cy="38" r="4" fill="#16a34a"/>
+                <circle cx="150" cy="49" r="4.5" fill="#dc2626"/>
+                <text x="86" y="79" fill="#dcfce7" font-size="9.5" font-weight="bold" font-family="Poppins, sans-serif">Pure-Veg &amp; Buffet Menu</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🍽️ Hygienic Catering &amp; Snacks</h4>
+            </div>
+            <p>Flexible pure-veg, Mithila/Bihari traditional thali, starters, and buffet menu options tailored to your budget.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #f0fdf4; color: #15803d;">Flexible Per-Plate Options</span>
+        </div>
+
+        <!-- Card 5: Combo Room + Event -->
+        <div class="lux-feature-card" style="border-top-color: #7c3aed;">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #4c1d95, #6d28d9);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <rect x="45" y="20" width="52" height="42" rx="6" fill="#ffd700"/>
+                <text x="55" y="46" fill="#0b132b" font-size="15" font-weight="900" font-family="Poppins, sans-serif">18+</text>
+                <text x="112" y="38" fill="#ffffff" font-size="12" font-weight="bold" font-family="Poppins, sans-serif">Rooms + Event Hall</text>
+                <text x="112" y="54" fill="#ddd6fe" font-size="10" font-family="Poppins, sans-serif">Special Baraat &amp; Group Tariff</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🛏️ Combo Room + Event Packages</h4>
+            </div>
+            <p>Special discounted group tariffs when reserving multiple AC &amp; Non-AC rooms together for marriage or family guests.</p>
+          </div>
+          <span class="lux-mini-tag" style="background: #faf5ff; color: #6d28d9;">Up to 18 Rooms Available</span>
+        </div>
+
+        <!-- Card 6: Instant Party Booking -->
+        <div class="lux-feature-card" style="border-top-color: #2563eb; background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);">
+          <div>
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #0b132b, #2563eb);">
+              <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                <rect x="55" y="20" width="190" height="44" rx="22" fill="#2563eb" stroke="#ffd700" stroke-width="2"/>
+                <text x="82" y="46" fill="#ffd700" font-size="12" font-weight="800" font-family="Poppins, sans-serif">🔵 Blue Slot Calendar</text>
+              </svg>
+            </div>
+            <div class="lux-card-head">
+              <h4>🎉 Instant Party / Function Booking</h4>
+            </div>
+            <p>Select <strong>Purpose: Party / Function</strong> while booking rooms online or message our event desk directly.</p>
+          </div>
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <button type="button" onclick="openPartyBookingForm()" style="flex: 1.4; background: #2563eb; color: #ffffff; border: none; padding: 7px 8px; border-radius: 7px; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 3px 8px rgba(37,99,235,0.35);">🎉 Book Event Rooms</button>
+            <a href="https://wa.me/918709795399?text=Hello%20Hotel%20Galaxy%20Palace%20Sultanganj,%20I%20want%20details%20and%20package%20rates%20for%20Party%20/%20Function%20booking." target="_blank" style="flex: 1; background: #16a34a; color: #ffffff; text-align: center; padding: 7px 6px; border-radius: 7px; font-weight: 700; font-size: 11px; text-decoration: none;">💬 WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== HIDDEN PDF AUTO-RECEIPT TEMPLATE ==================== -->
+  <div id="hgp-auto-receipt" style="display: none; width: 640px; padding: 28px; background: #ffffff; color: #0f172a; font-family: 'Poppins', Arial, sans-serif; border: 3px solid #0b132b;">
+    <div style="text-align: center; border-bottom: 2px solid #d4af37; padding-bottom: 12px; margin-bottom: 16px;">
+      <h2 style="margin: 0; color: #0b132b; font-size: 22px; letter-spacing: 1px;">HOTEL GALAXY PALACE</h2>
+      <p style="margin: 3px 0 0 0; font-size: 12px; color: #475569;">Hotel &amp; Rest House • Station Road, Sultanganj, Bhagalpur (Bihar) - 813213</p>
+      <p style="margin: 2px 0 0 0; font-size: 12px; color: #0b132b; font-weight: 700;">24×7 Helpdesk: +91 87097 95399</p>
+      <div style="margin-top: 8px; display: inline-block; background: #0b132b; color: #ffd700; padding: 4px 16px; border-radius: 20px; font-size: 12px; font-weight: 700;">
+        ONLINE BOOKING &amp; UPI PAYMENT SLIP
+      </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; width: 42%;">Receipt / Ref No.:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #0b132b;" id="rec-ref-no">HGP-0000</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Booking Date &amp; Time:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;" id="rec-date-time"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Guest Full Name:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 700;" id="rec-guest-name"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Guest Contact Mobile:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;" id="rec-guest-mobile"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Selected Room:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #1e3a8a;" id="rec-room-details"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Check-In Date:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #059669;" id="rec-checkin"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Check-Out Date:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #dc2626;" id="rec-checkout"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 700;">Booking Purpose:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 800; color: #2563eb;" id="rec-purpose"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Payment Mode:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;" id="rec-pay-mode"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #fffbeb; font-weight: 700;">Paid By (Payer UPI Mobile):</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #fffbeb; font-weight: 800; color: #b45309;" id="rec-pay-mobile"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Verification Status:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #d97706;" id="rec-status">⏳ Pending Reception Verification (Match Payer UPI Mobile)</td>
+      </tr>
+    </table>
+
+    <div style="background: #f1f5f9; padding: 10px 14px; border-radius: 6px; font-size: 11px; color: #334155; line-height: 1.5;">
+      <strong>Important Note:</strong>
+      <br>1. Please present a valid Govt. Photo ID (Voter ID / Driving License / Passport) at the reception during check-in.
+      <br>2. Final confirmation is subject to reception verification of your UPI payment against the Payer's UPI Mobile Number listed above.
+    </div>
+  </div>
+
+  <!-- ==================== AI HELP CENTER WIDGET START ==================== -->
+  <style>
+    .hgp-ai-launcher {
+      position: fixed;
+      bottom: 40px;
+      right: 20px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: 1.5px solid #ffd700;
+      border-radius: 50px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease;
+    }
+    .hgp-ai-launcher:hover { transform: scale(1.05); }
+    .hgp-ai-badge {
+      background: #22c55e;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .hgp-ai-box {
+      display: none;
+      position: fixed;
+      bottom: 92px;
+      right: 20px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+      border: 1px solid #cbd5e1;
+      z-index: 9999;
+      overflow: hidden;
+      font-family: inherit;
+    }
+    .hgp-ai-header {
+      background: linear-gradient(135deg, #0b132b, #1c2541);
+      color: #ffffff;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #ffd700;
+    }
+    .hgp-ai-header h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: #ffd700; }
+    .hgp-ai-header small { font-size: 11px; color: #cbd5e1; display: block; }
+    .hgp-ai-close { background: none; border: none; color: #cbd5e1; font-size: 22px; cursor: pointer; line-height: 1; }
+    .hgp-ai-messages {
+      height: 250px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .hgp-msg-bot, .hgp-msg-user {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 85%;
+      word-wrap: break-word;
+    }
+    .hgp-msg-bot { background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; align-self: flex-start; }
+    .hgp-msg-user { background: #2563eb; color: #ffffff; align-self: flex-end; }
+    .hgp-ai-chips {
+      padding: 7px 10px;
+      background: #f1f5f9;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .hgp-chip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .hgp-chip:hover { background: #e0e7ff; border-color: #2563eb; }
+    .hgp-ai-input-row { display: flex; border-top: 1px solid #e2e8f0; background: #ffffff; }
+    .hgp-ai-input-row input { flex: 1; border: none; padding: 10px 12px; font-size: 13px; outline: none; }
+    .hgp-ai-input-row button { background: #2563eb; color: #ffffff; border: none; padding: 0 16px; font-weight: 700; cursor: pointer; }
+  </style>
+
+  <button type="button" class="hgp-ai-launcher" onclick="toggleHgpAiChat()">
+    <span class="hgp-ai-badge"></span>
+    <span>🤖 Help Center</span>
+  </button>
+
+  <div id="hgpAiBox" class="hgp-ai-box">
+    <div class="hgp-ai-header">
+      <div>
+        <h4>Galaxy Palace AI Help</h4>
+        <small>Online • Ask any question</small>
+      </div>
+      <button type="button" class="hgp-ai-close" onclick="toggleHgpAiChat()">&times;</button>
+    </div>
+
+    <div id="hgpAiMessages" class="hgp-ai-messages">
+      <div class="hgp-msg-bot">
+        Welcome to <strong>Hotel Galaxy Palace &amp; Rest House, Sultanganj</strong>! Ask me anything about rooms, party/function booking, location, or check-in timings.
+      </div>
+    </div>
+
+    <div class="hgp-ai-chips">
+      <button type="button" class="hgp-chip" onclick="askHgpQuick('Tell me about Hotel Galaxy Palace')">About Hotel</button>
+      <button type="button" class="hgp-chip" onclick="askHgpQuick('Room types and facilities')">Rooms &amp; Facilities</button>
+      <button type="button" class="hgp-chip" onclick="askHgpQuick('Party and function hall booking details')">Party / Function</button>
+      <button type="button" class="hgp-chip" onclick="askHgpQuick('Location and distance from station')">Location</button>
+      <button type="button" class="hgp-chip" onclick="askHgpQuick('How to book a room online?')">How to Book</button>
+    </div>
+
+    <div class="hgp-ai-input-row">
+      <input type="text" id="hgpAiInput" placeholder="Ask about our hotel..." onkeypress="if(event.key==='Enter') sendHgpAiMsg()">
+      <button type="button" onclick="sendHgpAiMsg()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleHgpAiChat() {
+      const box = document.getElementById('hgpAiBox');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function askHgpQuick(question) {
+      document.getElementById('hgpAiInput').value = question;
+      sendHgpAiMsg();
+    }
+
+    async function sendHgpAiMsg() {
+      const input = document.getElementById('hgpAiInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const msgBox = document.getElementById('hgpAiMessages');
+
+      const userDiv = document.createElement('div');
+      userDiv.className = 'hgp-msg-user';
+      userDiv.textContent = text;
+      msgBox.appendChild(userDiv);
+
+      input.value = '';
+      msgBox.scrollTop = msgBox.scrollHeight;
+
+      const botDiv = document.createElement('div');
+      botDiv.className = 'hgp-msg-bot';
+      botDiv.textContent = 'Typing...';
+      msgBox.appendChild(botDiv);
+      msgBox.scrollTop = msgBox.scrollHeight;
+
+      try {
+        const response = await fetch('/api/hotel-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await response.json();
+        const safeReply = (data.reply || 'No response received.')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br>');
+        botDiv.innerHTML = safeReply;
+      } catch (err) {
+        botDiv.textContent = 'Unable to connect to the server right now. Please try again.';
+      }
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+  </script>
+  <!-- ==================== AI HELP CENTER WIDGET END ==================== -->
+
+  <footer>
+    <p>&copy; 2026 <strong>Hotel Galaxy Palace &amp; Rest House</strong>, Station Road, Sultanganj. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Main Page, QR Step Lock, Auto-Receipt & Calendar Scripts -->
+  <script>
+    let isStep1Verified = false;
+    let isReceiptDownloaded = false;
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenuBox');
+      const btn = document.getElementById('menuToggleBtn');
+      menu.classList.toggle('show-menu');
+      btn.innerHTML = menu.classList.contains('show-menu') ? '✖ Close' : '☰ Menu';
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenuBox');
+      const btn = document.getElementById('menuToggleBtn');
+      if (menu) menu.classList.remove('show-menu');
+      if (btn) btn.innerHTML = '☰ Menu';
+    }
+
+    function showHome() {
+      document.getElementById('home-banner').style.display = 'flex';
+      document.getElementById('main-container').style.display = 'none';
+      document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      document.getElementById('nav-home').classList.add('active');
+      closeMobileMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSection(sectionId, navElement) {
+      document.getElementById('home-banner').style.display = 'none';
+      document.getElementById('main-container').style.display = 'block';
+      document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+      document.getElementById(sectionId).style.display = 'flex';
+      
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      if (navElement) navElement.classList.add('active');
+      closeMobileMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPartyBookingForm() {
+      openSection('booking-status', document.querySelectorAll('nav a')[2]);
+      const purposeSelect = document.getElementById('bookingPurpose');
+      if (purposeSelect) purposeSelect.value = 'Party / Function';
+      resetPaymentStep();
+    }
+
+    function openNativePicker(hiddenDateId) {
+      const el = document.getElementById(hiddenDateId);
+      if (!el) return;
+      if (typeof el.showPicker === 'function') {
+        el.showPicker();
+      } else {
+        el.focus();
+        el.click();
+      }
+    }
+
+    function syncIndianDate(hiddenDateId, visibleTextId) {
+      const hiddenEl = document.getElementById(hiddenDateId);
+      const textEl = document.getElementById(visibleTextId);
+      if (!hiddenEl || !textEl) return;
+      const val = hiddenEl.value;
+      if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+        const [y, m, d] = val.split('-');
+        textEl.value = `${d}-${m}-${y}`;
+      } else {
+        textEl.value = '';
+      }
+    }
+
+    function formatDisplayDate(yyyyMmDd) {
+      if (!yyyyMmDd || !/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return yyyyMmDd;
+      const [y, m, d] = yyyyMmDd.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    function copyUpiId() {
+      const upiText = document.getElementById('upi-text').innerText;
+      navigator.clipboard.writeText(upiText);
+      alert('UPI ID Copied: ' + upiText);
+    }
+
+    function normalizeDateStr(rawDate) {
+      if (!rawDate) return '';
+      const str = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return str;
+    }
+
+    function resetPaymentStep() {
+      isStep1Verified = false;
+      const card2 = document.getElementById('step2PaymentCard');
+      const overlay = document.getElementById('paymentLockOverlay');
+      if (card2) {
+        card2.style.opacity = '0.45';
+        card2.style.pointerEvents = 'none';
+      }
+      if (overlay) overlay.style.display = 'flex';
+    }
+
+    function checkPaymentMobileReady() {
+      const payMobile = document.getElementById('paymentMobileInput').value.trim();
+      const badge = document.getElementById('receiptUnlockBadge');
+      const btn = document.getElementById('finalConfirmBtn');
+      const isValid = /^[0-9]{10}$/.test(payMobile) && !/^0{10}$/.test(payMobile);
+
+      if (isValid) {
+        badge.style.display = 'block';
+        btn.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)';
+        btn.style.color = '#ffffff';
+        btn.innerHTML = '📄 DOWNLOAD BOOKING SLIP & CONFIRM';
+      } else {
+        badge.style.display = 'none';
+        btn.style.background = '#64748b';
+        btn.style.color = '#ffffff';
+        btn.innerHTML = "🔒 ENTER PAYER'S UPI MOBILE NUMBER FIRST";
+      }
+    }
+
+    function unlockPaymentStep() {
+      const roomSelect = document.getElementById('roomId');
+      const guestName = document.getElementById('guestName').value.trim();
+      const guestMobile = document.getElementById('guestPhone').value.trim();
+      const checkIn = document.getElementById('bookCheckIn').value;
+      const checkOut = document.getElementById('bookCheckOut').value;
+      const purpose = document.getElementById('bookingPurpose').value;
+
+      if (!roomSelect.value) {
+        alert('Please select a room first.');
+        roomSelect.focus();
+        return;
+      }
+      if (guestName.length < 2) {
+        alert('Please enter the guest full name.');
+        document.getElementById('guestName').focus();
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(guestMobile)) {
+        alert('Please enter a valid 10-digit guest contact mobile number.');
+        document.getElementById('guestPhone').focus();
+        return;
+      }
+      if (!checkIn || !checkOut) {
+        alert('Please select both check-in and check-out dates.');
+        return;
+      }
+      if (checkOut <= checkIn) {
+        alert('Check-out date must be after the check-in date.');
+        return;
+      }
+
+      const selectedOpt = roomSelect.options[roomSelect.selectedIndex];
+      const pricePerNight = Number(selectedOpt.getAttribute('data-price') || 0);
+      const nights = Math.max(1, Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)));
+      const totalAmount = pricePerNight * nights;
+
+      document.getElementById('payableSummaryText').innerText =
+        totalAmount > 0
+          ? `Total Payable: ₹${totalAmount} (${nights} Night • ${purpose})`
+          : `Stay: ${nights} Night (${purpose})`;
+
+      isStep1Verified = true;
+      const card2 = document.getElementById('step2PaymentCard');
+      const overlay = document.getElementById('paymentLockOverlay');
+      card2.style.opacity = '1';
+      card2.style.pointerEvents = 'auto';
+      overlay.style.display = 'none';
+
+      card2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('paymentMobileInput').focus();
+    }
+
+    function handleBookingSubmit(event) {
+      if (isReceiptDownloaded) {
+        return true;
+      }
+
+      event.preventDefault();
+
+      if (!isStep1Verified) {
+        alert('Please fill in Step 1 guest details and click "PROCEED TO PAY NOW" first.');
+        return false;
+      }
+
+      const payMobile = document.getElementById('paymentMobileInput').value.trim();
+      if (!/^[0-9]{10}$/.test(payMobile) || /^0{10}$/.test(payMobile)) {
+        alert("Please scan the QR code to pay and enter the 10-digit mobile number used for UPI payment (guest's or any other payer's number).");
+        document.getElementById('paymentMobileInput').focus();
+        return false;
+      }
+
+      const roomSelect = document.getElementById('roomId');
+      const selectedRoomText = roomSelect.options[roomSelect.selectedIndex]?.text || 'Selected Room';
+      const guestName = document.getElementById('guestName').value.trim();
+      const guestMobile = document.getElementById('guestPhone').value.trim();
+      const checkIn = document.getElementById('bookCheckIn').value;
+      const checkOut = document.getElementById('bookCheckOut').value;
+      const purpose = document.getElementById('bookingPurpose').value || 'Normal Stay';
+      const refNo = 'HGP-' + Math.floor(100000 + Math.random() * 900000);
+      const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+      document.getElementById('rec-ref-no').innerText = refNo;
+      document.getElementById('rec-date-time').innerText = nowStr;
+      document.getElementById('rec-guest-name').innerText = guestName;
+      document.getElementById('rec-guest-mobile').innerText = guestMobile;
+      document.getElementById('rec-room-details').innerText = selectedRoomText;
+      document.getElementById('rec-checkin').innerText = formatDisplayDate(checkIn);
+      document.getElementById('rec-checkout').innerText = formatDisplayDate(checkOut);
+      document.getElementById('rec-purpose').innerText = purpose;
+      document.getElementById('rec-pay-mode').innerText = 'Online UPI (QR Scan)';
+      document.getElementById('rec-pay-mobile').innerText = payMobile + (payMobile !== guestMobile ? ' (Alternate Payer)' : ' (Self)');
+      document.getElementById('rec-status').innerText = '⏳ Pending Reception Verification (Match Payer UPI Mobile)';
+
+      const receiptEl = document.getElementById('hgp-auto-receipt');
+      receiptEl.style.display = 'block';
+
+      localStorage.setItem('openTab', 'live-availability');
+
+      const submitFormAfterReceipt = () => {
+        receiptEl.style.display = 'none';
+        isReceiptDownloaded = true;
+        document.getElementById('bookingForm').submit();
+      };
+
+      if (typeof html2pdf !== 'undefined') {
+        const opt = {
+          margin: 0.4,
+          filename: `Hotel_Galaxy_Booking_Slip_${guestName.replace(/\s+/g, '_')}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(receiptEl).save().then(submitFormAfterReceipt).catch(submitFormAfterReceipt);
+      } else {
+        submitFormAfterReceipt();
+      }
+
+      return false;
+    }
+
+    // =========================================================
+    // MONTHLY ROOM OCCUPANCY CALENDAR
+    // GREEN = AVAILABLE | RED = OCCUPIED | BLUE = PARTY / FUNCTION
+    // =========================================================
+    localStorage.removeItem('galaxy_cached_bookings');
+
+    const hotelRoomsList = [
+      {{#each rooms}}
+        {
+          id: "{{this.id}}",
+          roomNumber: "{{this.roomNumber}}",
+          type: "{{this.type}}",
+          isBooked: {{#if this.isBooked}}true{{else}}false{{/if}},
+          purpose: "{{this.purpose}}"
+        },
+      {{/each}}
+    ];
+
+    const fallbackRooms = Array.from({ length: 18 }, (_, i) => ({
+      id: String(i + 1),
+      roomNumber: String(101 + i),
+      type: i < 9 ? 'AC' : 'Non-AC',
+      isBooked: false,
+      purpose: 'Normal Stay'
+    }));
+
+    const activeRooms = hotelRoomsList.length > 0 ? hotelRoomsList : fallbackRooms;
+
+    const serverBookings = [
+      {{#each bookings}}
+        {
+          roomNumber: "{{#if this.roomNumber}}{{this.roomNumber}}{{else}}{{this.room.roomNumber}}{{/if}}",
+          checkIn: "{{this.checkInDate}}",
+          checkOut: "{{this.checkOutDate}}",
+          purpose: "{{this.purpose}}"
+        },
+      {{/each}}
+    ];
+
+    const existingBookings = serverBookings.map(b => ({
+      roomNumber: String(b.roomNumber || '').replace(/room/gi, '').trim(),
+      checkIn: normalizeDateStr(b.checkIn),
+      checkOut: normalizeDateStr(b.checkOut),
+      purpose: String(b.purpose || 'Normal Stay').trim()
+    }));
+
+    let currentOccDate = new Date();
+
+    function changeOccMonth(step) {
+      currentOccDate.setMonth(currentOccDate.getMonth() + step);
+      renderOccupancyCalendar();
+    }
+
+    function renderOccupancyCalendar() {
+      const year = currentOccDate.getFullYear();
+      const month = currentOccDate.getMonth();
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      
+      const label = document.getElementById('occMonthLabel');
+      if (label) label.innerText = `${monthNames[month]} ${year}`;
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      let headHtml = `<tr><th class="sticky-col">Room No.</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        headHtml += `<th>${d}</th>`;
+      }
+      headHtml += `</tr>`;
+      document.getElementById('occTableHead').innerHTML = headHtml;
+
+      let bodyHtml = '';
+      activeRooms.forEach(room => {
+        const cleanRoomNo = String(room.roomNumber || '').replace(/room/gi, '').trim();
+        bodyHtml += `<tr><td class="sticky-col">${cleanRoomNo} <span style="font-size:8.5px; color:#64748b;">(${room.type})</span></td>`;
+        
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const ddmmyyyy = formatDisplayDate(dateStr);
+          let bookingType = 'available'; // 'available' | 'occupied' | 'party'
+
+          const matchedBookings = existingBookings.filter(b => {
+            if (!b.roomNumber || b.roomNumber !== cleanRoomNo) return false;
+            if (!b.checkIn) return false;
+            if (!b.checkOut || b.checkIn === b.checkOut) return dateStr === b.checkIn;
+            return dateStr >= b.checkIn && dateStr < b.checkOut;
+          });
+
+          if (matchedBookings.length > 0) {
+            const isParty = matchedBookings.some(b => /party|function/i.test(b.purpose));
+            bookingType = isParty ? 'party' : 'occupied';
+          } else if (room.isBooked && dateStr === todayStr) {
+            bookingType = /party|function/i.test(room.purpose || '') ? 'party' : 'occupied';
+          }
+
+          let cellClass = 'cell-avail';
+          let statusTitle = `Room ${cleanRoomNo} (${ddmmyyyy}) - Available (Click to Book)`;
+
+          if (bookingType === 'party') {
+            cellClass = 'cell-party';
+            statusTitle = `Room ${cleanRoomNo} (${ddmmyyyy}) - Booked for Party / Function`;
+          } else if (bookingType === 'occupied') {
+            cellClass = 'cell-occupied';
+            statusTitle = `Room ${cleanRoomNo} (${ddmmyyyy}) - Occupied`;
+          }
+
+          bodyHtml += `<td class="occ-cell ${cellClass}" title="${statusTitle}" onclick="bookFromCalendar('${room.id}', '${cleanRoomNo}', '${dateStr}', '${bookingType}')">${cleanRoomNo}</td>`;
+        }
+        bodyHtml += `</tr>`;
+      });
+
+      document.getElementById('occTableBody').innerHTML = bodyHtml;
+    }
+
+    function bookFromCalendar(roomId, roomNumber, dateStr, bookingType) {
+      const ddmmyyyy = formatDisplayDate(dateStr);
+      if (bookingType === 'party') {
+        alert(`Room ${roomNumber} (${ddmmyyyy}) is booked for a Party / Function. Please select a green (available) slot.`);
+        return;
+      }
+      if (bookingType === 'occupied') {
+        alert(`Room ${roomNumber} (${ddmmyyyy}) is currently occupied. Please select a green (available) slot.`);
+        return;
+      }
+      openSection('booking-status', document.querySelectorAll('nav a')[2]);
+      const roomDropdown = document.getElementById('roomId');
+      if (roomDropdown) roomDropdown.value = roomId;
+
+      const checkInInput = document.getElementById('bookCheckIn');
+      const checkOutInput = document.getElementById('bookCheckOut');
+      if (checkInInput) checkInInput.value = dateStr;
+
+      const [yy, mm, dd] = dateStr.split('-').map(Number);
+      const nextDay = new Date(yy, mm - 1, dd + 1);
+      const nextStr = `${nextDay.getFullYear()}-${String(nextDay.getMonth() + 1).padStart(2, '0')}-${String(nextDay.getDate()).padStart(2, '0')}`;
+      if (checkOutInput) checkOutInput.value = nextStr;
+
+      syncIndianDate('bookCheckIn', 'bookCheckInText');
+      syncIndianDate('bookCheckOut', 'bookCheckOutText');
+      resetPaymentStep();
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      renderOccupancyCalendar();
+
+      const navLinks = document.querySelectorAll('nav a');
+      if (window.location.hash === '#live-availability' || window.location.search.includes('date=')) {
+        openSection('live-availability', navLinks[6]);
+        return;
+      }
+      const savedTab = localStorage.getItem('openTab');
+      if (savedTab) {
+        localStorage.removeItem('openTab');
+        openSection(savedTab, navLinks[6]);
+      }
+    });
+  </script>
+
+</body>
+</html>
