@@ -1,7 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import * as nodemailer from 'nodemailer';
 import { Room } from './room.entity';
 import { Booking } from './booking.entity';
 import { Admin } from './admin.entity';
@@ -306,7 +305,7 @@ export class AppService implements OnModuleInit {
     }
   }
 
-  // 8. Registered Email par 6-digit OTP bhejein (Nodemailer ke saath)
+  // 8. Registered Email par 6-digit OTP bhejein (Brevo API ke saath - Fast & Non-Blocking)
   async sendPasswordOtp(email: string): Promise<boolean> {
     const dbAdmin = await this.adminRepo.findOne({ where: {} });
     const registeredEmail = (
@@ -327,42 +326,52 @@ export class AppService implements OnModuleInit {
 
     console.log(`[Admin Password Reset] OTP for ${email}: ${otp}`);
 
-    const emailPass = (
-      process.env.EMAIL_PASS ||
-      process.env.MAIL_PASS ||
-      ''
-    ).replace(/\s+/g, '');
+    const brevoApiKey = (process.env.BREVO_API_KEY || '').trim();
 
-    if (!emailPass) {
-      console.error('❌ .env file mein EMAIL_PASS set nahi hai!');
+    if (!brevoApiKey) {
+      console.error('❌ Render Environment mein BREVO_API_KEY set nahi hai!');
       return true;
     }
 
     try {
-      const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: registeredEmail,
-          pass: emailPass,
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'api-key': brevoApiKey,
+          'content-type': 'application/json',
         },
+        body: JSON.stringify({
+          sender: {
+            name: 'Hotel Galaxy Palace',
+            email: registeredEmail,
+          },
+          to: [
+            {
+              email: registeredEmail,
+              name: 'Admin - Hotel Galaxy Palace',
+            },
+          ],
+          subject: 'Admin Password Reset OTP - Hotel Galaxy Palace',
+          htmlContent: `
+            <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+              <h2 style="color: #1e3a8a;">Hotel Galaxy Palace & Rest House</h2>
+              <p>Aapka Admin Password Reset karne ke liye 6-digit OTP neeche diya gaya hai:</p>
+              <h1 style="background: #f3f4f6; padding: 12px 20px; display: inline-block; letter-spacing: 5px; color: #16a34a;">${otp}</h1>
+              <p style="color: #666; font-size: 13px;">Yah OTP 10 minute ke liye valid hai.</p>
+            </div>
+          `,
+        }),
       });
 
-      await transporter.sendMail({
-        from: `"Hotel Galaxy Palace" <${registeredEmail}>`,
-        to: registeredEmail,
-        subject: 'Admin Password Reset OTP - Hotel Galaxy Palace',
-        html: `
-          <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
-            <h2 style="color: #1e3a8a;">Hotel Galaxy Palace & Rest House</h2>
-            <p>Aapka Admin Password Reset karne ke liye 6-digit OTP neeche diya gaya hai:</p>
-            <h1 style="background: #f3f4f6; padding: 12px 20px; display: inline-block; letter-spacing: 5px; color: #16a34a;">${otp}</h1>
-            <p style="color: #666; font-size: 13px;">Yah OTP 10 minute ke liye valid hai.</p>
-          </div>
-        `,
-      });
-      console.log('✅ Gmail par OTP safaltapoorvak bhej diya gaya!');
+      if (response.ok) {
+        console.log('✅ Brevo API ke zariye OTP safaltapoorvak bhej diya gaya!');
+      } else {
+        const errorText = await response.text();
+        console.error('❌ Brevo API Error:', response.status, errorText);
+      }
     } catch (err: any) {
-      console.error('❌ Gmail Error:', err.message);
+      console.error('❌ Network Error while sending OTP:', err.message);
     }
 
     return true;
