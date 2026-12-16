@@ -198,7 +198,7 @@
     .section {
       background: white;
       height: 100%;
-      padding: 10px 18px;
+      padding: 8px 16px;
       border-radius: 14px;
       box-shadow: 0 6px 18px rgba(0,0,0,0.08);
       display: none;
@@ -213,7 +213,7 @@
       font-family: 'Cinzel Decorative', Georgia, serif;
       text-align: center;
       color: #0b132b;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
       margin-bottom: 1px;
       border-bottom: 2px solid #d4af37;
@@ -221,7 +221,7 @@
       padding-bottom: 2px;
       letter-spacing: 0.4px;
     }
-    .title-wrap { text-align: center; margin-bottom: 6px; flex-shrink: 0; }
+    .title-wrap { text-align: center; margin-bottom: 4px; flex-shrink: 0; }
 
     /* =========================================================
        PREMIUM ATTRACTIVE STYLING FOR ABOUT, HISTORY & PARTY
@@ -297,14 +297,14 @@
     }
 
     /* =========================================================
-       2. COLOURFUL LUXURY BOOKING FORM (QR ONLY + STEP LOCK)
+       2. COLOURFUL LUXURY BOOKING FORM (LARGE ROOM BOX + 100% FIT)
        ========================================================= */
     .booking-grid-container {
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 16px;
       flex: 1;
       align-items: stretch;
@@ -314,54 +314,57 @@
     .luxury-card {
       background: linear-gradient(160deg, #ffffff 0%, #fffbeb 55%, #fef3c7 100%);
       border-radius: 13px;
-      padding: 8px 14px;
+      padding: 6px 12px;
       box-shadow: 0 6px 18px rgba(217, 119, 6, 0.12);
       border: 2px solid #f59e0b;
       border-top: 4px solid #0b132b;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
 
     .card-title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       border-bottom: 1.5px dashed rgba(217, 119, 6, 0.35);
-      padding-bottom: 4px;
-      margin-bottom: 5px;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .card-title-icon {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       background: linear-gradient(135deg, #0b132b, #1e3a8a);
       color: #ffd700;
-      border-radius: 8px;
+      border-radius: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       flex-shrink: 0;
     }
 
     .card-title-row h3 {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: #0b132b;
       font-weight: 800;
+      line-height: 1.15;
     }
 
     .form-group-lux {
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       background: #ffffff;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
       border: 1px solid #fde68a;
     }
 
     .form-group-lux.room-box { border-left: 4px solid #2563eb; }
+    .form-group-lux.manual-price-box { border-left: 4px solid #dc2626; background: #fef2f2; }
     .form-group-lux.name-box { border-left: 4px solid #d97706; }
     .form-group-lux.phone-box { border-left: 4px solid #059669; }
     .form-group-lux.checkin-box { border-left: 4px solid #7c3aed; }
@@ -370,19 +373,60 @@
 
     .form-group-lux label {
       display: block;
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 800;
       color: #0b132b;
-      margin-bottom: 1px;
+      margin-bottom: 1.5px;
       text-transform: uppercase;
+    }
+
+    /* Multi-Room Checkbox Container — Large 3-Column Box */
+    .multi-room-scroll-box {
+      max-height: 105px;
+      overflow-y: auto;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      padding: 4px 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px 6px;
+    }
+    .multi-room-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .multi-room-item:hover {
+      background: #e0e7ff;
+    }
+    .multi-room-item input[type="checkbox"] {
+      accent-color: #2563eb;
+      width: 12.5px;
+      height: 12.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .selected-rooms-summary {
+      font-size: 9.8px;
+      color: #1e3a8a;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
     .lux-input {
       width: 100%;
-      padding: 4px 8px;
+      padding: 3.5px 8px;
       border: 1.5px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #0f172a;
       background-color: #f8fafc;
@@ -410,7 +454,7 @@
       position: absolute;
       right: 9px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
       user-select: none;
     }
 
@@ -424,16 +468,17 @@
 
     .book-now-primary-btn {
       width: 100%;
-      padding: 8px 12px;
+      padding: 7px 12px;
       border: 2px solid #ffd700;
       border-radius: 9px;
       background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 50%, #0b132b 100%);
       color: #ffd700;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       transition: all 0.2s ease;
       flex-shrink: 0;
+      margin-top: 2px;
     }
     .book-now-primary-btn:hover {
       background: linear-gradient(135deg, #ffd700 0%, #f59e0b 100%);
@@ -446,7 +491,7 @@
       background: linear-gradient(165deg, #0b132b 0%, #1c2541 100%);
       color: #ffffff;
       border-radius: 13px;
-      padding: 8px 14px;
+      padding: 6px 12px;
       border: 2px solid #d4af37;
       display: flex;
       flex-direction: column;
@@ -462,12 +507,12 @@
       background: rgba(212, 175, 55, 0.18);
       border: 1.5px solid #ffd700;
       border-radius: 8px;
-      padding: 5px 10px;
-      margin-bottom: 6px;
+      padding: 4px 10px;
+      margin-bottom: 5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     .upi-pill {
@@ -485,7 +530,7 @@
       background: #ffffff;
       color: #0f172a;
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       text-align: center;
       border: 2px solid #ffd700;
     }
@@ -493,17 +538,17 @@
     .qr-scan-tag {
       background: #0b132b;
       color: #ffd700;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
       padding: 2px 9px;
       border-radius: 20px;
       display: inline-block;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .qr-image-wrapper {
-      width: 84px;
-      height: 84px;
+      width: 78px;
+      height: 78px;
       margin: 0 auto;
       padding: 3px;
       border: 1.5px dashed #cbd5e1;
@@ -515,11 +560,11 @@
     .qr-image-wrapper img { width: 100%; height: 100%; object-fit: contain; }
 
     .upi-id-copy {
-      margin-top: 4px;
+      margin-top: 3px;
       background: #f1f5f9;
-      padding: 3px 7px;
+      padding: 2.5px 7px;
       border-radius: 5px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #0b132b;
       display: flex;
@@ -534,32 +579,32 @@
       border: none;
       border-radius: 4px;
       padding: 2px 6px;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .utr-box-wrap { margin-top: 5px; text-align: left; }
-    .utr-box-wrap label { display: block; font-size: 10.5px; font-weight: 700; color: #b91c1c; margin-bottom: 2px; }
+    .utr-box-wrap { margin-top: 4px; text-align: left; }
+    .utr-box-wrap label { display: block; font-size: 10px; font-weight: 700; color: #b91c1c; margin-bottom: 2px; }
     .utr-box-wrap input {
       width: 100%;
-      padding: 5px 8px;
+      padding: 4px 8px;
       border: 1.5px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       background: #f8fafc;
     }
 
     .confirm-gold-btn {
       width: 100%;
-      margin-top: 6px;
-      padding: 8px;
+      margin-top: 4px;
+      padding: 7px;
       border: none;
       border-radius: 9px;
       background: linear-gradient(135deg, #ffd700 0%, #f59e0b 100%);
       color: #0b132b;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
@@ -675,6 +720,7 @@
 
     /* =========================================================
        6. MONTHLY ROOM OCCUPANCY CALENDAR MATRIX
+       (GREEN = AVAILABLE | YELLOW = NORMAL STAY | RED = PARTY)
        ========================================================= */
     .occ-wrapper {
       background: #ffffff;
@@ -785,8 +831,8 @@
     .occ-cell:hover { transform: scale(1.06); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
 
     .cell-avail { background: #22c55e; color: #ffffff; }
-    .cell-occupied { background: #ef4444; color: #ffffff; }
-    .cell-party { background: #2563eb; color: #ffffff; }
+    .cell-occupied { background: #eab308; color: #0b132b; font-weight: 800; }
+    .cell-party { background: #ef4444; color: #ffffff; }
 
     /* Footer */
     footer {
@@ -949,6 +995,12 @@
       .form-group-lux label {
         font-size: 12px !important;
         margin-bottom: 3px !important;
+      }
+      .multi-room-scroll-box {
+        max-height: 145px !important;
+      }
+      .multi-room-item {
+        font-size: 13.5px !important;
       }
       .lux-input {
         padding: 7px 11px !important;
@@ -1122,7 +1174,8 @@
       .date-row-grid,
       .history-cards-grid,
       .location-grid-fit,
-      .history-stats-strip {
+      .history-stats-strip,
+      .multi-room-scroll-box {
         grid-template-columns: 1fr !important;
       }
       .history-stats-strip > div {
@@ -1228,7 +1281,7 @@
   <!-- Main Content Area -->
   <div id="main-container" class="container">
 
-    <!-- Section 1: About (With Attractive Visual Artwork in Every Card) -->
+    <!-- Section 1: About -->
     <div id="about" class="section" style="background: linear-gradient(135deg, #fffdf7 0%, #f1f5f9 100%);">
       <div class="title-wrap">
         <h2 class="section-title">1. About Hotel Galaxy Palace</h2>
@@ -1289,7 +1342,7 @@
             </div>
             <p>Spotless rooms with orthopedic mattresses, fresh linen, LED TV, and modern attached washrooms.</p>
           </div>
-          <span class="lux-mini-tag" style="background: #eff6ff; color: #1d4ed8;">Starting ₹900 / Night</span>
+          <span class="lux-mini-tag" style="background: #eff6ff; color: #1d4ed8;">Deluxe &amp; Executive Stay</span>
         </div>
 
         <!-- Card 2: Prime Location -->
@@ -1399,11 +1452,13 @@
       </div>
     </div>
 
-    <!-- Section 2: QR Scan & Pay with Step Lock + Purpose -->
+    <!-- Section 2: QR Scan & Pay with Step Lock + Large Multi-Room Box + Show/Hide Price -->
     <div id="booking-status" class="section" style="background: linear-gradient(135deg, #fffdf5 0%, #f1f5f9 100%);">
       <div class="title-wrap">
         <h2 class="section-title">2. Instant Room Reservation</h2>
-        <p style="color: #475569; font-size: 12px;">Step 1: Fill Guest Details &amp; Purpose → Step 2: Scan QR &amp; Pay → Step 3: Download Slip</p>
+        <p style="color: #0b132b; font-size: 12.5px; font-weight: 700;">
+          Step 1: Select Room(s) &amp; Guest Details → Step 2: Scan QR &amp; Pay → Step 3: Download Slip
+        </p>
       </div>
 
       <form id="bookingForm" action="/book" method="POST" onsubmit="handleBookingSubmit(event)" class="booking-grid-container">
@@ -1415,30 +1470,71 @@
               <div class="card-title-icon">1</div>
               <div>
                 <h3>Step 1: Guest &amp; Stay Details</h3>
-                <span style="font-size: 10px; color: #b45309; font-weight: 600;">Fill staying guest details, dates &amp; purpose, then click Proceed to Pay Now</span>
+                <span style="display: block; font-size: 11.5px; color: #1e3a8a; font-weight: 800; letter-spacing: 0.2px; margin-top: 1px;">
+                  Select one or multiple rooms, fill details, then click Proceed to Pay Now
+                </span>
               </div>
             </div>
 
+            <!-- LARGE MULTIPLE ROOM CHECKBOX SELECTION -->
             <div class="form-group-lux room-box">
-              <label for="roomId">🛏️ Select Room:</label>
-              <select id="roomId" name="roomId" class="lux-input" onchange="resetPaymentStep()" required>
-                <option value="">-- Choose Your Room --</option>
+              <label>🛏️ Select Room(s) (Tick One or More Rooms):</label>
+              <div class="multi-room-scroll-box" id="multiRoomContainer">
                 {{#each rooms}}
-                  <option value="{{this.id}}" data-room="{{this.roomNumber}}" data-type="{{this.type}}" data-price="{{this.price}}">Room {{this.roomNumber}} ({{this.type}} - ₹{{this.price}}/night)</option>
+                  <label class="multi-room-item">
+                    <input 
+                      type="checkbox" 
+                      class="room-checkbox" 
+                      name="roomIds" 
+                      value="{{this.id}}" 
+                      data-room="{{this.roomNumber}}" 
+                      data-type="{{this.type}}" 
+                      data-price="{{this.price}}" 
+                      onchange="updateSelectedRoomsUI(); resetPaymentStep();"
+                    >
+                    <span>
+                      Room {{this.roomNumber}} ({{this.type}}{{#if ../showPrice}} - ₹{{this.price}}{{/if}})
+                    </span>
+                  </label>
                 {{/each}}
-              </select>
+              </div>
+              <div class="selected-rooms-summary">
+                Selected: <span id="selectedRoomsCountText">0 Room(s)</span> — <span id="selectedRoomsNamesText">None</span>
+              </div>
+              <input type="hidden" id="selectedRoomNumbersHidden" name="selectedRoomNumbers" value="">
             </div>
 
-            <div class="form-group-lux name-box">
-              <label for="guestName">👤 Guest Full Name:</label>
-              <input type="text" id="guestName" name="guestName" class="lux-input" placeholder="Enter Full Name (as per ID)" oninput="resetPaymentStep()" required>
+            <!-- MANUAL PRICE INPUT BOX (SHOWN ONLY WHEN ADMIN HIDES PRICE) -->
+            {{#unless showPrice}}
+            <div class="form-group-lux manual-price-box" id="manualPriceGroup">
+              <label for="manualPriceInput" style="color: #b91c1c;">💰 Enter Agreed / Manual Price Per Night (₹ Total for Selected Room(s)):</label>
+              <input 
+                type="number" 
+                id="manualPriceInput" 
+                name="manualPrice" 
+                class="lux-input" 
+                min="1" 
+                placeholder="Enter per-night amount in ₹ (e.g. 1500)" 
+                oninput="resetPaymentStep()" 
+                required
+              >
+            </div>
+            {{/unless}}
+
+            <!-- GUEST NAME & MOBILE SIDE-BY-SIDE -->
+            <div class="date-row-grid">
+              <div class="form-group-lux name-box">
+                <label for="guestName">👤 Guest Full Name:</label>
+                <input type="text" id="guestName" name="guestName" class="lux-input" placeholder="Enter Full Name (as per ID)" oninput="resetPaymentStep()" required>
+              </div>
+
+              <div class="form-group-lux phone-box">
+                <label for="guestPhone">📱 Guest Mobile No.:</label>
+                <input type="tel" id="guestPhone" name="mobileNumber" class="lux-input" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" oninput="resetPaymentStep()" required>
+              </div>
             </div>
 
-            <div class="form-group-lux phone-box">
-              <label for="guestPhone">📱 Guest Contact / WhatsApp Number:</label>
-              <input type="tel" id="guestPhone" name="mobileNumber" class="lux-input" maxlength="10" pattern="[0-9]{10}" placeholder="Enter guest's 10-digit contact number" oninput="resetPaymentStep()" required>
-            </div>
-
+            <!-- CHECK-IN & CHECK-OUT SIDE-BY-SIDE -->
             <div class="date-row-grid">
               <div class="form-group-lux checkin-box">
                 <label for="bookCheckInText">📅 Check-in (DD-MM-YYYY):</label>
@@ -1481,7 +1577,7 @@
             <div style="font-size: 32px; margin-bottom: 6px;">🔒</div>
             <div style="color: #ffd700; font-weight: 800; font-size: 14px;">Step 2: QR Payment Locked</div>
             <p style="color: #e2e8f0; font-size: 11.5px; margin-top: 4px; max-width: 240px;">
-              Please complete Step 1 (Room, Name, Mobile, Dates &amp; Purpose) on the left and click <strong>"PROCEED TO PAY NOW"</strong> first.
+              Please complete Step 1 (Select Room(s), Name, Mobile, Dates &amp; Purpose) on the left and click <strong>"PROCEED TO PAY NOW"</strong> first.
             </p>
           </div>
 
@@ -1490,7 +1586,7 @@
               <div class="card-title-icon" style="background: #ffd700; color: #0b132b;">2</div>
               <div>
                 <h3>Step 2: Scan QR &amp; Pay</h3>
-                <span id="payableSummaryText" style="font-size: 11px; color: #ffd700; font-weight: 700;">Total Payable: ₹0</span>
+                <span id="payableSummaryText" style="font-size: 10.5px; color: #ffd700; font-weight: 700;">Total Payable: ₹0</span>
               </div>
             </div>
 
@@ -1521,13 +1617,13 @@
               <div class="utr-box-wrap">
                 <label for="paymentMobileInput">📱 Paid By — Payer's UPI Mobile No. (10 Digits) *:</label>
                 <input type="tel" id="paymentMobileInput" name="transactionId" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number used for UPI payment (any payer)" oninput="checkPaymentMobileReady()" required>
-                <span style="font-size: 9.5px; color: #475569; display: block; margin-top: 2px;">
+                <span style="font-size: 9px; color: #475569; display: block; margin-top: 2px;">
                   Can be the guest's number or any family/friend's number used to make the UPI payment.
                 </span>
               </div>
 
               <!-- RECEIPT DOWNLOAD OPTION -->
-              <div id="receiptUnlockBadge" style="display: none; margin-top: 5px; background: #dcfce7; border: 1.5px solid #16a34a; color: #15803d; padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700;">
+              <div id="receiptUnlockBadge" style="display: none; margin-top: 4px; background: #dcfce7; border: 1.5px solid #16a34a; color: #15803d; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700;">
                 ✅ Payer Mobile Recorded! Click below to download your Booking Slip.
               </div>
             </div>
@@ -1541,7 +1637,7 @@
       </form>
     </div>
 
-    <!-- Section 3: History of Sultanganj (With Shiva, Kanwar & Sultanganj Buddha Artwork) -->
+    <!-- Section 3: History of Sultanganj -->
     <div id="history" class="section" style="background: linear-gradient(135deg, #fffdf7 0%, #f5efe2 100%);">
       <div class="title-wrap">
         <h2 class="section-title">3. Sacred History of Sultanganj</h2>
@@ -1769,7 +1865,9 @@
     <div id="live-availability" class="section">
       <div class="title-wrap">
         <h2 class="section-title">📅 6. Room Booking Status &amp; Occupancy Calendar</h2>
-        <p style="color: #64748b; font-size: 11.5px;">Green = Available (Click any green box to book) • Red = Occupied • Blue = Party / Function</p>
+        <p style="color: #0b132b; font-size: 12px; font-weight: 700;">
+          Green = Available (Click any green box to book) • Yellow = Normal Stay • Red = Party / Function
+        </p>
       </div>
 
       <div class="occ-wrapper">
@@ -1782,8 +1880,8 @@
 
           <div class="occ-legend">
             <span class="leg-item"><span class="leg-dot" style="background:#22c55e;"></span> Available</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span> Occupied</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span> Party / Function</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#eab308;"></span> Normal Stay</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span> Party / Function</span>
           </div>
         </div>
 
@@ -1796,7 +1894,7 @@
       </div>
     </div>
 
-    <!-- Section 7: Party / Function & Banquet Hall (With Attractive Visual Artwork in Every Card) -->
+    <!-- Section 7: Party / Function & Banquet Hall -->
     <div id="party-function" class="section" style="background: linear-gradient(135deg, #eff6ff 0%, #fffdf7 100%);">
       <div class="title-wrap">
         <h2 class="section-title">🎉 7. Party, Banquet &amp; Function Hall</h2>
@@ -1808,8 +1906,8 @@
           <h3 style="color: #ffd700; font-size: 15.5px; margin: 0; font-weight: 800;">
             ✨ Host Memorable Celebrations with Stay &amp; Hall Packages at Sultanganj
           </h3>
-          <span style="background: #2563eb; border: 1px solid #93c5fd; color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 10px; border-radius: 20px;">
-            🔵 Party Bookings Highlighted in Blue on Live Calendar
+          <span style="background: #dc2626; border: 1px solid #fca5a5; color: #ffffff; font-size: 10.5px; font-weight: 700; padding: 2px 10px; border-radius: 20px;">
+            🔴 Party Bookings Highlighted in Red on Live Calendar
           </span>
         </div>
         <p style="margin: 0; color: #f8fafc;">
@@ -1923,12 +2021,12 @@
         </div>
 
         <!-- Card 6: Instant Party Booking -->
-        <div class="lux-feature-card" style="border-top-color: #2563eb; background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);">
+        <div class="lux-feature-card" style="border-top-color: #dc2626; background: linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%);">
           <div>
-            <div class="card-art-banner" style="background: linear-gradient(135deg, #0b132b, #2563eb);">
+            <div class="card-art-banner" style="background: linear-gradient(135deg, #0b132b, #dc2626);">
               <svg viewBox="0 0 300 85" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
-                <rect x="55" y="20" width="190" height="44" rx="22" fill="#2563eb" stroke="#ffd700" stroke-width="2"/>
-                <text x="82" y="46" fill="#ffd700" font-size="12" font-weight="800" font-family="Poppins, sans-serif">🔵 Blue Slot Calendar</text>
+                <rect x="55" y="20" width="190" height="44" rx="22" fill="#dc2626" stroke="#ffd700" stroke-width="2"/>
+                <text x="82" y="46" fill="#ffd700" font-size="12" font-weight="800" font-family="Poppins, sans-serif">🔴 Red Slot Calendar</text>
               </svg>
             </div>
             <div class="lux-card-head">
@@ -1937,7 +2035,7 @@
             <p>Select <strong>Purpose: Party / Function</strong> while booking rooms online or message our event desk directly.</p>
           </div>
           <div style="display: flex; gap: 6px; margin-top: 6px;">
-            <button type="button" onclick="openPartyBookingForm()" style="flex: 1.4; background: #2563eb; color: #ffffff; border: none; padding: 7px 8px; border-radius: 7px; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 3px 8px rgba(37,99,235,0.35);">🎉 Book Event Rooms</button>
+            <button type="button" onclick="openPartyBookingForm()" style="flex: 1.4; background: #dc2626; color: #ffffff; border: none; padding: 7px 8px; border-radius: 7px; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 3px 8px rgba(220,38,38,0.35);">🎉 Book Event Rooms</button>
             <a href="https://wa.me/918709795399?text=Hello%20Hotel%20Galaxy%20Palace%20Sultanganj,%20I%20want%20details%20and%20package%20rates%20for%20Party%20/%20Function%20booking." target="_blank" style="flex: 1; background: #16a34a; color: #ffffff; text-align: center; padding: 7px 6px; border-radius: 7px; font-weight: 700; font-size: 11px; text-decoration: none;">💬 WhatsApp</a>
           </div>
         </div>
@@ -1975,7 +2073,7 @@
         <td style="padding: 8px; border: 1px solid #cbd5e1;" id="rec-guest-mobile"></td>
       </tr>
       <tr>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Selected Room:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Selected Room(s):</td>
         <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #1e3a8a;" id="rec-room-details"></td>
       </tr>
       <tr>
@@ -1989,6 +2087,10 @@
       <tr>
         <td style="padding: 8px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 700;">Booking Purpose:</td>
         <td style="padding: 8px; border: 1px solid #cbd5e1; background: #eff6ff; font-weight: 800; color: #2563eb;" id="rec-purpose"></td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f0fdf4; font-weight: 700;">Total Tariff Amount:</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f0fdf4; font-weight: 800; color: #15803d;" id="rec-total-amount"></td>
       </tr>
       <tr>
         <td style="padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700;">Payment Mode:</td>
@@ -2201,8 +2303,9 @@
     <p>&copy; 2026 <strong>Hotel Galaxy Palace &amp; Rest House</strong>, Station Road, Sultanganj. All Rights Reserved.</p>
   </footer>
 
-  <!-- Main Page, QR Step Lock, Auto-Receipt & Calendar Scripts -->
+  <!-- Main Page, Multi-Room, Manual Price, QR Step Lock, Auto-Receipt & Calendar Scripts -->
   <script>
+    const isPriceVisible = {{#if showPrice}}true{{else}}false{{/if}};
     let isStep1Verified = false;
     let isReceiptDownloaded = false;
 
@@ -2247,6 +2350,31 @@
       const purposeSelect = document.getElementById('bookingPurpose');
       if (purposeSelect) purposeSelect.value = 'Party / Function';
       resetPaymentStep();
+    }
+
+    function getCheckedRoomBoxes() {
+      return Array.from(document.querySelectorAll('.room-checkbox:checked'));
+    }
+
+    function updateSelectedRoomsUI() {
+      const checked = getCheckedRoomBoxes();
+      const countEl = document.getElementById('selectedRoomsCountText');
+      const namesEl = document.getElementById('selectedRoomsNamesText');
+      const hiddenNumbers = document.getElementById('selectedRoomNumbersHidden');
+
+      if (checked.length === 0) {
+        if (countEl) countEl.innerText = '0 Room(s)';
+        if (namesEl) namesEl.innerText = 'None';
+        if (hiddenNumbers) hiddenNumbers.value = '';
+        return;
+      }
+
+      const roomLabels = checked.map(cb => `Room ${cb.getAttribute('data-room')} (${cb.getAttribute('data-type')})`);
+      const rawNumbers = checked.map(cb => cb.getAttribute('data-room'));
+
+      if (countEl) countEl.innerText = `${checked.length} Room(s)`;
+      if (namesEl) namesEl.innerText = roomLabels.join(', ');
+      if (hiddenNumbers) hiddenNumbers.value = rawNumbers.join(', ');
     }
 
     function openNativePicker(hiddenDateId) {
@@ -2329,18 +2457,40 @@
       }
     }
 
+    function calculateBookingAmount(checkedBoxes, nights) {
+      let perNightTotal = 0;
+      if (isPriceVisible) {
+        perNightTotal = checkedBoxes.reduce((sum, cb) => sum + Number(cb.getAttribute('data-price') || 0), 0);
+      } else {
+        const manualEl = document.getElementById('manualPriceInput');
+        perNightTotal = manualEl ? Number(manualEl.value || 0) : 0;
+      }
+      return {
+        perNightTotal,
+        totalAmount: perNightTotal * nights
+      };
+    }
+
     function unlockPaymentStep() {
-      const roomSelect = document.getElementById('roomId');
+      const checkedBoxes = getCheckedRoomBoxes();
       const guestName = document.getElementById('guestName').value.trim();
       const guestMobile = document.getElementById('guestPhone').value.trim();
       const checkIn = document.getElementById('bookCheckIn').value;
       const checkOut = document.getElementById('bookCheckOut').value;
       const purpose = document.getElementById('bookingPurpose').value;
 
-      if (!roomSelect.value) {
-        alert('Please select a room first.');
-        roomSelect.focus();
+      if (checkedBoxes.length === 0) {
+        alert('Please select at least one room first.');
         return;
+      }
+      if (!isPriceVisible) {
+        const manualEl = document.getElementById('manualPriceInput');
+        const manualVal = manualEl ? Number(manualEl.value || 0) : 0;
+        if (!manualVal || manualVal <= 0) {
+          alert('Please enter the agreed manual price per night.');
+          if (manualEl) manualEl.focus();
+          return;
+        }
       }
       if (guestName.length < 2) {
         alert('Please enter the guest full name.');
@@ -2361,15 +2511,13 @@
         return;
       }
 
-      const selectedOpt = roomSelect.options[roomSelect.selectedIndex];
-      const pricePerNight = Number(selectedOpt.getAttribute('data-price') || 0);
       const nights = Math.max(1, Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)));
-      const totalAmount = pricePerNight * nights;
+      const { totalAmount } = calculateBookingAmount(checkedBoxes, nights);
 
       document.getElementById('payableSummaryText').innerText =
         totalAmount > 0
-          ? `Total Payable: ₹${totalAmount} (${nights} Night • ${purpose})`
-          : `Stay: ${nights} Night (${purpose})`;
+          ? `Total Payable: ₹${totalAmount} (${checkedBoxes.length} Room • ${nights} Night • ${purpose})`
+          : `Stay: ${checkedBoxes.length} Room • ${nights} Night (${purpose})`;
 
       isStep1Verified = true;
       const card2 = document.getElementById('step2PaymentCard');
@@ -2401,13 +2549,22 @@
         return false;
       }
 
-      const roomSelect = document.getElementById('roomId');
-      const selectedRoomText = roomSelect.options[roomSelect.selectedIndex]?.text || 'Selected Room';
+      const checkedBoxes = getCheckedRoomBoxes();
+      const selectedRoomText = checkedBoxes.map(cb => {
+        const rNo = cb.getAttribute('data-room');
+        const rType = cb.getAttribute('data-type');
+        const rPrice = cb.getAttribute('data-price');
+        return isPriceVisible ? `Room ${rNo} (${rType} - ₹${rPrice}/night)` : `Room ${rNo} (${rType})`;
+      }).join(', ');
+
       const guestName = document.getElementById('guestName').value.trim();
       const guestMobile = document.getElementById('guestPhone').value.trim();
       const checkIn = document.getElementById('bookCheckIn').value;
       const checkOut = document.getElementById('bookCheckOut').value;
       const purpose = document.getElementById('bookingPurpose').value || 'Normal Stay';
+      const nights = Math.max(1, Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)));
+      const { perNightTotal, totalAmount } = calculateBookingAmount(checkedBoxes, nights);
+
       const refNo = 'HGP-' + Math.floor(100000 + Math.random() * 900000);
       const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -2415,10 +2572,11 @@
       document.getElementById('rec-date-time').innerText = nowStr;
       document.getElementById('rec-guest-name').innerText = guestName;
       document.getElementById('rec-guest-mobile').innerText = guestMobile;
-      document.getElementById('rec-room-details').innerText = selectedRoomText;
+      document.getElementById('rec-room-details').innerText = selectedRoomText || 'Selected Room(s)';
       document.getElementById('rec-checkin').innerText = formatDisplayDate(checkIn);
       document.getElementById('rec-checkout').innerText = formatDisplayDate(checkOut);
       document.getElementById('rec-purpose').innerText = purpose;
+      document.getElementById('rec-total-amount').innerText = `₹${totalAmount} (₹${perNightTotal}/night × ${nights} Night${nights > 1 ? 's' : ''}${!isPriceVisible ? ' • Manual Tariff' : ''})`;
       document.getElementById('rec-pay-mode').innerText = 'Online UPI (QR Scan)';
       document.getElementById('rec-pay-mobile').innerText = payMobile + (payMobile !== guestMobile ? ' (Alternate Payer)' : ' (Self)');
       document.getElementById('rec-status').innerText = '⏳ Pending Reception Verification (Match Payer UPI Mobile)';
@@ -2452,7 +2610,7 @@
 
     // =========================================================
     // MONTHLY ROOM OCCUPANCY CALENDAR
-    // GREEN = AVAILABLE | RED = OCCUPIED | BLUE = PARTY / FUNCTION
+    // GREEN = AVAILABLE | YELLOW = NORMAL STAY | RED = PARTY / FUNCTION
     // =========================================================
     localStorage.removeItem('galaxy_cached_bookings');
 
@@ -2490,7 +2648,10 @@
     ];
 
     const existingBookings = serverBookings.map(b => ({
-      roomNumber: String(b.roomNumber || '').replace(/room/gi, '').trim(),
+      roomNumbers: String(b.roomNumber || '')
+        .split(',')
+        .map(r => r.replace(/room/gi, '').trim())
+        .filter(Boolean),
       checkIn: normalizeDateStr(b.checkIn),
       checkOut: normalizeDateStr(b.checkOut),
       purpose: String(b.purpose || 'Normal Stay').trim()
@@ -2533,7 +2694,7 @@
           let bookingType = 'available'; // 'available' | 'occupied' | 'party'
 
           const matchedBookings = existingBookings.filter(b => {
-            if (!b.roomNumber || b.roomNumber !== cleanRoomNo) return false;
+            if (!b.roomNumbers || !b.roomNumbers.includes(cleanRoomNo)) return false;
             if (!b.checkIn) return false;
             if (!b.checkOut || b.checkIn === b.checkOut) return dateStr === b.checkIn;
             return dateStr >= b.checkIn && dateStr < b.checkOut;
@@ -2554,7 +2715,7 @@
             statusTitle = `Room ${cleanRoomNo} (${ddmmyyyy}) - Booked for Party / Function`;
           } else if (bookingType === 'occupied') {
             cellClass = 'cell-occupied';
-            statusTitle = `Room ${cleanRoomNo} (${ddmmyyyy}) - Occupied`;
+            statusTitle = `Room ${cleanRoomNo} (${ddmmyyyy}) - Normal Stay (Occupied)`;
           }
 
           bodyHtml += `<td class="occ-cell ${cellClass}" title="${statusTitle}" onclick="bookFromCalendar('${room.id}', '${cleanRoomNo}', '${dateStr}', '${bookingType}')">${cleanRoomNo}</td>`;
@@ -2572,12 +2733,17 @@
         return;
       }
       if (bookingType === 'occupied') {
-        alert(`Room ${roomNumber} (${ddmmyyyy}) is currently occupied. Please select a green (available) slot.`);
+        alert(`Room ${roomNumber} (${ddmmyyyy}) is currently occupied for a Normal Stay. Please select a green (available) slot.`);
         return;
       }
       openSection('booking-status', document.querySelectorAll('nav a')[2]);
-      const roomDropdown = document.getElementById('roomId');
-      if (roomDropdown) roomDropdown.value = roomId;
+
+      const targetCheckbox = document.querySelector(`.room-checkbox[value="${roomId}"]`) ||
+                             document.querySelector(`.room-checkbox[data-room="${roomNumber}"]`);
+      if (targetCheckbox) {
+        targetCheckbox.checked = true;
+        updateSelectedRoomsUI();
+      }
 
       const checkInInput = document.getElementById('bookCheckIn');
       const checkOutInput = document.getElementById('bookCheckOut');
