@@ -61,7 +61,31 @@
 
     .nav-actions {
       display: flex;
+      align-items: center;
       gap: 8px;
+    }
+
+    /* Website Price Toggle Pill in Navbar */
+    .price-toggle-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid #fbbf24;
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .price-toggle-pill input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: #22c55e;
+      cursor: pointer;
     }
 
     .navbar a {
@@ -142,7 +166,7 @@
     .main-3col {
       flex: 1;
       display: grid;
-      grid-template-columns: 300px 1.15fr 1.25fr;
+      grid-template-columns: 305px 1.18fr 1.22fr;
       gap: 10px;
       min-height: 0;
       overflow: hidden;
@@ -206,6 +230,37 @@
       background-color: #ffffff;
     }
 
+    /* Multi-Room Checkbox Box in Admin Form */
+    .admin-multi-rooms {
+      max-height: 76px;
+      overflow-y: auto;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      padding: 4px 6px;
+      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 6px;
+    }
+    .admin-room-chk-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #0f172a;
+      margin: 0;
+      cursor: pointer;
+    }
+    .admin-room-chk-label input[type="checkbox"] {
+      width: 12px;
+      height: 12px;
+      margin: 0;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -249,26 +304,6 @@
     .btn-book:hover {
       background: #f59e0b;
       color: #0b132b;
-    }
-
-    .qr-mini-card {
-      margin-top: 8px;
-      background: #fffbeb;
-      border: 1px dashed #f59e0b;
-      border-radius: 8px;
-      padding: 6px 8px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .qr-mini-card img {
-      width: 58px;
-      height: 58px;
-      border-radius: 6px;
-      border: 1.5px solid #f59e0b;
-      object-fit: cover;
-      background: #fff;
     }
 
     /* Middle & Right Columns: Compact Internal Scroll Tables */
@@ -393,6 +428,18 @@
       align-items: center;
     }
 
+    .btn-edit-room {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 9.5px;
+      cursor: pointer;
+    }
+    .btn-edit-room:hover { background: #1d4ed8; }
+
     .btn-checkout, .btn-delete {
       background: #dc2626;
       color: #ffffff;
@@ -432,7 +479,7 @@
       font-size: 11px;
     }
 
-    /* PRINTABLE GUEST SLIP & RECEIPT MODAL */
+    /* PRINTABLE GUEST SLIP & EDIT ROOM MODAL */
     .slip-overlay {
       display: none;
       position: fixed;
@@ -556,6 +603,14 @@
       <h2>Hotel Galaxy Palace • Admin Control Panel</h2>
     </div>
     <div class="nav-actions">
+      <!-- WEBSITE PRICE SHOW / HIDE TOGGLE -->
+      <form action="/admin/toggle-price" method="POST" style="margin:0;">
+        <label class="price-toggle-pill" title="Checked: Show Room Prices on Website | Unchecked: Hide Prices & Enable Manual Price Input">
+          <input type="checkbox" name="showPrice" onchange="this.form.submit()" {{#if showPrice}}checked{{/if}}>
+          <span>{{#if showPrice}}💰 Website Price: ON{{else}}🙈 Website Price: HIDDEN (Manual){{/if}}</span>
+        </label>
+      </form>
+
       <a href="/" class="btn-site">🌐 View Live Website</a>
       <a href="/admin/logout" class="btn-logout">🚪 Logout</a>
     </div>
@@ -597,81 +652,93 @@
     <!-- 3-Column Single-Screen Layout -->
     <div class="main-3col">
 
-      <!-- COLUMN 1: WALK-IN BOOKING (AUTO CALCULATOR) + UPI QR -->
+      <!-- COLUMN 1: WALK-IN BOOKING (MULTI-ROOM + HIDE PRICE SUPPORT + VERIFY) -->
       <div class="panel-box">
         <div class="panel-title">
           <span>📝 Front-Desk Room Booking</span>
-          <span style="font-size:10px; color:#d97706;">Auto-Calculator</span>
+          <span style="font-size:10px; color:#d97706;">Multi-Room + Verify</span>
         </div>
         <div class="left-scroll">
-          <form action="/admin/book" method="POST">
-            <label>Select Room:</label>
-            <select name="roomId" id="adminRoomSelect" onchange="calculateAdminTariff()" required>
-              <option value="" data-price="0">-- Choose a Room --</option>
+          <form id="adminBookingForm" action="/admin/book" method="POST" onsubmit="return validateAdminFinalConfirm()">
+            <label>Select Room(s) (Tick 1 or More):</label>
+            <div class="admin-multi-rooms">
               {{#each rooms}}
-                <option value="{{this.id}}" data-price="{{this.price}}">
-                  Room {{this.roomNumber}} ({{#if this.type}}{{this.type}}{{else}}{{this.roomType}}{{/if}} - ₹{{this.price}})
-                </option>
+                <label class="admin-room-chk-label">
+                  <input type="checkbox" class="admin-room-chk" name="roomIds" value="{{this.id}}" data-price="{{this.price}}" onchange="calculateAdminTariff(); resetAdminPayStep();">
+                  <span>{{this.roomNumber}} ({{#if this.type}}{{this.type}}{{else}}{{this.roomType}}{{/if}}{{#if ../showPrice}} ₹{{this.price}}{{/if}})</span>
+                </label>
               {{/each}}
-            </select>
+            </div>
 
             <div class="row-2">
               <div>
                 <label>Guest Name:</label>
-                <input type="text" name="guestName" placeholder="Full Name" required>
+                <input type="text" id="adminGuestName" name="guestName" placeholder="Full Name" oninput="resetAdminPayStep()" required>
               </div>
               <div>
                 <label>Guest Mobile No:</label>
-                <input type="tel" name="mobileNumber" pattern="[0-9]{10}" placeholder="10-digit" required>
+                <input type="tel" id="adminGuestMobile" name="mobileNumber" pattern="[0-9]{10}" placeholder="10-digit" oninput="resetAdminPayStep()" required>
               </div>
             </div>
 
             <div class="row-2">
               <div>
                 <label>Check-in:</label>
-                <input type="date" name="checkInDate" id="adminCheckIn" onchange="calculateAdminTariff()" required>
+                <input type="date" name="checkInDate" id="adminCheckIn" onchange="calculateAdminTariff(); resetAdminPayStep();" required>
               </div>
               <div>
                 <label>Check-out:</label>
-                <input type="date" name="checkOutDate" id="adminCheckOut" onchange="calculateAdminTariff()" required>
+                <input type="date" name="checkOutDate" id="adminCheckOut" onchange="calculateAdminTariff(); resetAdminPayStep();" required>
               </div>
             </div>
 
             <div class="calc-banner">
-              <span id="calcSummaryText">💡 Select room &amp; dates</span>
+              <span id="calcSummaryText">💡 Select room(s) &amp; dates</span>
               <span class="total-badge" id="calcBadgeText">₹0</span>
             </div>
 
-            <div class="row-2">
-              <div>
-                <label>Total Amount (₹):</label>
-                <input type="number" name="amount" id="adminTotalAmount" placeholder="Auto rent" required>
-              </div>
-              <div>
-                <label>Paid By (UPI Mobile/Cash):</label>
-                <input type="text" name="transactionId" placeholder="UPI No. or Cash">
-              </div>
+            <div style="margin-bottom: 6px;">
+              <label>Total Amount (₹):</label>
+              <input type="number" name="amount" id="adminTotalAmount" placeholder="{{#if showPrice}}Auto or Manual ₹{{else}}Enter manual total ₹{{/if}}" oninput="resetAdminPayStep()" required>
             </div>
 
-            <button type="submit" class="btn-book">✔ Confirm Room Booking</button>
+            <!-- Step 1 Button: Proceed to Payment -->
+            <button type="button" id="adminProceedPayBtn" class="btn-book" onclick="unlockAdminPaymentVerify()">
+              📲 Proceed to Payment →
+            </button>
+
+            <!-- Step 2: QR Scan + Confirm / Reject Box (Unlocks after Step 1) -->
+            <div id="adminPaymentVerifyBox" style="display: none; margin-top: 8px; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 8px;">
+              <div style="display: flex; align-items: center; gap: 9px; margin-bottom: 7px;">
+                <img src="/images/upi-qr.jpeg" onerror="this.src='/images/QR.jpeg'" alt="UPI QR" style="width: 58px; height: 58px; border-radius: 6px; border: 1.5px solid #f59e0b; object-fit: cover; background: #fff;">
+                <div>
+                  <div style="font-size: 11.5px; font-weight: 800; color: #0b132b;">Scan QR &amp; Verify Payment</div>
+                  <div style="font-size: 11px; color: #b45309; font-weight: 700;">hotelgalaxy@upi</div>
+                  <div style="font-size: 9.5px; color: #475569;">Enter Payer UPI Mobile or Cash below</div>
+                </div>
+              </div>
+
+              <label style="color: #b45309;">Paid By (Payer UPI Mobile / Cash) *:</label>
+              <input type="text" id="adminTxnInput" name="transactionId" placeholder="10-digit UPI Mobile or Cash" oninput="toggleAdminConfirmButtons()">
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;">
+                <button type="submit" id="adminConfirmBtn" disabled style="background: #16a34a; color: #fff; border: none; padding: 7px; border-radius: 6px; font-weight: 800; font-size: 11px; cursor: pointer; opacity: 0.5;">
+                  ✔ Confirm
+                </button>
+                <button type="button" onclick="rejectAdminPayment()" style="background: #dc2626; color: #fff; border: none; padding: 7px; border-radius: 6px; font-weight: 800; font-size: 11px; cursor: pointer;">
+                  ✖ Reject
+                </button>
+              </div>
+            </div>
           </form>
-
-          <div class="qr-mini-card">
-            <img src="/images/upi-qr.jpeg" onerror="this.src='/images/QR.jpeg'" alt="UPI QR">
-            <div>
-              <div style="font-size:11.5px; font-weight:800; color:#0b132b;">📲 Scan &amp; Pay (UPI)</div>
-              <div style="font-size:11px; color:#b45309; font-weight:700;">hotelgalaxy@upi</div>
-              <div style="font-size:10px; color:#64748b;">GPay • PhonePe • Paytm</div>
-            </div>
-          </div>
         </div>
       </div>
 
-      <!-- COLUMN 2: ALL 18 ROOMS LIVE STATUS, CHECKOUT & RECEIPT SLIP -->
+      <!-- COLUMN 2: ALL 18 ROOMS LIVE STATUS, EDIT ROOM/PRICE, CHECKOUT & RECEIPT SLIP -->
       <div class="panel-box">
         <div class="panel-title">
           <span>🛏️ All 18 Rooms Live Status</span>
-          <span style="font-size:10.5px; color:#16a34a;">Checkout &amp; Receipt</span>
+          <span style="font-size:10.5px; color:#16a34a;">Edit Rate • Checkout • Slip</span>
         </div>
         <div class="table-scroll">
           <table id="roomsStatusTable">
@@ -681,15 +748,22 @@
                 <th>Tariff</th>
                 <th>Status</th>
                 <th>Guest</th>
-                <th>Dates</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {{#each rooms}}
               <tr data-has-booking="{{#if this.checkInDate}}true{{else}}false{{/if}}">
-                <td><strong>{{this.roomNumber}}</strong></td>
-                <td>₹{{this.price}}</td>
+                <td>
+                  <strong>{{this.roomNumber}}</strong>
+                  <div style="font-size:9px; color:#64748b;">{{#if this.type}}{{this.type}}{{else}}{{this.roomType}}{{/if}}</div>
+                </td>
+                <td>
+                  <strong>₹{{this.price}}</strong>
+                  <button type="button" class="btn-edit-room" style="margin-left:3px;"
+                    onclick="openEditRoomModal('{{this.id}}', '{{this.roomNumber}}', '{{#if this.type}}{{this.type}}{{else}}{{this.roomType}}{{/if}}', '{{this.price}}')"
+                    title="Change Room No or Price">✏️ Edit</button>
+                </td>
                 <td>
                   {{#if this.checkInDate}}
                     <span class="status-booked">Booked</span>
@@ -697,9 +771,9 @@
                     <span class="status-free">Available</span>
                   {{/if}}
                 </td>
-                <td style="font-weight:600;">{{#if this.guestName}}{{this.guestName}}{{else}}-{{/if}}</td>
-                <td style="font-size:10px;">
-                  {{#if this.checkInDate}}{{this.checkInDate}} → {{this.checkOutDate}}{{else}}-{{/if}}
+                <td>
+                  <div style="font-weight:600;">{{#if this.guestName}}{{this.guestName}}{{else}}-{{/if}}</div>
+                  <div style="font-size:9px; color:#64748b;">{{#if this.checkInDate}}{{this.checkInDate}} → {{this.checkOutDate}}{{/if}}</div>
                 </td>
                 <td>
                   {{#if this.checkInDate}}
@@ -723,7 +797,7 @@
         </div>
       </div>
 
-      <!-- COLUMN 3: BOOKING HISTORY WITH PAYMENT VERIFICATION (PENDING / PAID / FAILED) -->
+      <!-- COLUMN 3: BOOKING HISTORY WITH PAYMENT VERIFICATION (CONFIRM / REJECT) -->
       <div class="panel-box">
         <div class="panel-title">
           <span>📊 Booking History</span>
@@ -766,21 +840,21 @@
                 </td>
                 <td>
                   {{#if this.isPaid}}
-                    <span class="pay-badge-done">✅ PAYMENT DONE</span>
+                    <span class="pay-badge-done">✅ CONFIRMED</span>
                     <div style="font-size:9.5px; color:#b45309; font-weight:700; margin-top:1px;">Paid By: {{this.cleanTransactionId}}</div>
                   {{else if this.isPending}}
                     <span class="pay-badge-pending">⏳ PENDING VERIFY</span>
                     <div style="font-size:9.5px; color:#475569; font-weight:700; margin-top:1px;">Payer: {{this.cleanTransactionId}}</div>
                     <div style="margin-top:3px; display:flex; gap:4px;">
                       <form action="/admin/mark-paid/{{this.id}}" method="POST" style="margin:0;">
-                        <button type="submit" class="btn-verify-paid">✔ Paid</button>
+                        <button type="submit" class="btn-verify-paid">✔ Confirm</button>
                       </form>
-                      <form action="/admin/mark-failed/{{this.id}}" method="POST" style="margin:0;">
-                        <button type="submit" class="btn-verify-fail">✖ Fail</button>
+                      <form action="/admin/mark-failed/{{this.id}}" method="POST" style="margin:0;" onsubmit="return confirm('Reject this payment?');">
+                        <button type="submit" class="btn-verify-fail">✖ Reject</button>
                       </form>
                     </div>
                   {{else}}
-                    <span class="pay-badge-failed">❌ PAYMENT FAILED</span>
+                    <span class="pay-badge-failed">❌ REJECTED</span>
                     {{#if this.cleanTransactionId}}
                       <div style="font-size:9.5px; color:#64748b; margin-top:1px;">Payer: {{this.cleanTransactionId}}</div>
                     {{/if}}
@@ -809,6 +883,34 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- EDIT ROOM NUMBER & PRICE MODAL -->
+  <div class="slip-overlay" id="editRoomOverlay" onclick="if(event.target===this) closeEditRoomModal()">
+    <div class="slip-modal" style="max-width: 380px;">
+      <div class="slip-head">
+        <h3>✏️ Edit Room &amp; Tariff</h3>
+        <p>Update Room Number, Category or Per-Night Price</p>
+      </div>
+      <form id="editRoomForm" method="POST" style="padding: 16px 20px;">
+        <label>Room Number:</label>
+        <input type="text" name="roomNumber" id="editRoomNumberInput" required>
+
+        <label>Room Type (AC / Non-AC):</label>
+        <select name="type" id="editRoomTypeInput" required>
+          <option value="AC">AC</option>
+          <option value="Non-AC">Non-AC</option>
+        </select>
+
+        <label>Price Per Night (₹):</label>
+        <input type="number" name="price" id="editRoomPriceInput" min="1" required>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button type="submit" class="btn-print-slip">💾 Save Changes</button>
+          <button type="button" class="btn-close-slip" onclick="closeEditRoomModal()">✖ Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -846,6 +948,9 @@
   </div>
 
   <script>
+    const isAdminPriceVisible = {{#if showPrice}}true{{else}}false{{/if}};
+    let isAdminPaymentUnlocked = false;
+
     // Fix Top KPI Cards Count
     window.addEventListener('DOMContentLoaded', function() {
       const allRows = document.querySelectorAll('#roomsStatusTable tbody tr');
@@ -864,23 +969,108 @@
       document.getElementById('kpiAvailRooms').innerText = avail;
     });
 
-    // Auto Price Calculator
+    function resetAdminPayStep() {
+      isAdminPaymentUnlocked = false;
+      const box = document.getElementById('adminPaymentVerifyBox');
+      const proceedBtn = document.getElementById('adminProceedPayBtn');
+      if (box) box.style.display = 'none';
+      if (proceedBtn) proceedBtn.style.display = 'block';
+    }
+
+    function unlockAdminPaymentVerify() {
+      const checked = document.querySelectorAll('.admin-room-chk:checked');
+      const guestName = document.getElementById('adminGuestName').value.trim();
+      const guestMobile = document.getElementById('adminGuestMobile').value.trim();
+      const checkIn = document.getElementById('adminCheckIn').value;
+      const checkOut = document.getElementById('adminCheckOut').value;
+      const amount = Number(document.getElementById('adminTotalAmount').value || 0);
+
+      if (checked.length === 0) {
+        alert('Please tick at least one room first!');
+        return;
+      }
+      if (guestName.length < 2) {
+        alert('Please enter guest full name!');
+        document.getElementById('adminGuestName').focus();
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(guestMobile)) {
+        alert('Please enter a valid 10-digit guest mobile number!');
+        document.getElementById('adminGuestMobile').focus();
+        return;
+      }
+      if (!checkIn || !checkOut || checkOut <= checkIn) {
+        alert('Please select valid check-in and check-out dates!');
+        return;
+      }
+      if (amount <= 0) {
+        alert('Please enter valid total amount!');
+        return;
+      }
+
+      isAdminPaymentUnlocked = true;
+      document.getElementById('adminProceedPayBtn').style.display = 'none';
+      document.getElementById('adminPaymentVerifyBox').style.display = 'block';
+      document.getElementById('adminTxnInput').focus();
+    }
+
+    function toggleAdminConfirmButtons() {
+      const txnVal = document.getElementById('adminTxnInput').value.trim();
+      const confirmBtn = document.getElementById('adminConfirmBtn');
+      if (txnVal.length >= 3) {
+        confirmBtn.disabled = false;
+        confirmBtn.style.opacity = '1';
+      } else {
+        confirmBtn.disabled = true;
+        confirmBtn.style.opacity = '0.5';
+      }
+    }
+
+    function rejectAdminPayment() {
+      if (confirm('Payment Rejected? Booking form reset ho jayega aur room book nahi hoga.')) {
+        document.getElementById('adminBookingForm').reset();
+        calculateAdminTariff();
+        resetAdminPayStep();
+      }
+    }
+
+    function validateAdminFinalConfirm() {
+      if (!isAdminPaymentUnlocked) {
+        unlockAdminPaymentVerify();
+        return false;
+      }
+      const txnVal = document.getElementById('adminTxnInput').value.trim();
+      if (txnVal.length < 3) {
+        alert('Confirm karne se pehle Payer UPI Mobile Number ya Cash likhein!');
+        document.getElementById('adminTxnInput').focus();
+        return false;
+      }
+      return true;
+    }
+
+    // Auto Price Calculator for Multiple Selected Rooms (Respects Price Show/Hide Toggle)
     function calculateAdminTariff() {
-      const roomSelect = document.getElementById('adminRoomSelect');
+      const checkedBoxes = Array.from(document.querySelectorAll('.admin-room-chk:checked'));
       const checkInVal = document.getElementById('adminCheckIn').value;
       const checkOutVal = document.getElementById('adminCheckOut').value;
       const amountInput = document.getElementById('adminTotalAmount');
       const summaryText = document.getElementById('calcSummaryText');
       const badgeText = document.getElementById('calcBadgeText');
 
-      const selectedOpt = roomSelect.options[roomSelect.selectedIndex];
-      const pricePerNight = Number(selectedOpt ? selectedOpt.getAttribute('data-price') : 0) || 0;
-
-      if (!pricePerNight) {
-        summaryText.innerText = '💡 Select room & dates';
+      if (checkedBoxes.length === 0) {
+        summaryText.innerText = '💡 Select room(s) & dates';
         badgeText.innerText = '₹0';
         return;
       }
+
+      if (!isAdminPriceVisible) {
+        summaryText.innerText = `✍️ Manual Mode (${checkedBoxes.length} Rm selected)`;
+        badgeText.innerText = 'Manual ₹';
+        amountInput.placeholder = 'Enter manual total ₹';
+        return;
+      }
+
+      const pricePerNight = checkedBoxes.reduce((sum, cb) => sum + (Number(cb.getAttribute('data-price')) || 0), 0);
 
       if (checkInVal && checkOutVal) {
         const d1 = new Date(checkInVal);
@@ -890,7 +1080,7 @@
         if (diffDays > 0) {
           const total = diffDays * pricePerNight;
           amountInput.value = total;
-          summaryText.innerText = `₹${pricePerNight} × ${diffDays} Night(s)`;
+          summaryText.innerText = `${checkedBoxes.length} Rm (₹${pricePerNight}) × ${diffDays} Night`;
           badgeText.innerText = `₹${total}`;
         } else {
           summaryText.innerText = '⚠️ Invalid dates';
@@ -898,12 +1088,25 @@
         }
       } else {
         amountInput.value = pricePerNight;
-        summaryText.innerText = `₹${pricePerNight} / night`;
+        summaryText.innerText = `${checkedBoxes.length} Rm • ₹${pricePerNight}/night`;
         badgeText.innerText = `₹${pricePerNight}`;
       }
     }
 
-    // Printable Guest Slip & Receipt Modal (Shows PAYMENT DONE, PENDING VERIFICATION, or PAYMENT FAILED)
+    // Edit Room Number & Price Modal Functions
+    function openEditRoomModal(id, roomNumber, type, price) {
+      document.getElementById('editRoomForm').action = `/admin/update-room/${id}`;
+      document.getElementById('editRoomNumberInput').value = roomNumber;
+      document.getElementById('editRoomTypeInput').value = type || 'AC';
+      document.getElementById('editRoomPriceInput').value = price;
+      document.getElementById('editRoomOverlay').style.display = 'flex';
+    }
+
+    function closeEditRoomModal() {
+      document.getElementById('editRoomOverlay').style.display = 'none';
+    }
+
+    // Printable Guest Slip & Receipt Modal
     function openReceiptSlip(roomNo, guest, mobile, checkIn, checkOut, amountOrTariff, isAlreadyTotal, txnId) {
       document.getElementById('slipDate').innerText = new Date().toLocaleDateString('en-IN');
       document.getElementById('slipRoom').innerText = roomNo ? 'Room ' + roomNo : '-';
@@ -934,11 +1137,11 @@
 
       const statusEl = document.getElementById('slipPayStatus');
       if (isPaid) {
-        statusEl.innerHTML = '<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:10px;">✅ PAYMENT DONE</span>';
+        statusEl.innerHTML = '<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:10px;">✅ CONFIRMED</span>';
       } else if (isPending) {
         statusEl.innerHTML = '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:10px;">⏳ PENDING VERIFICATION</span>';
       } else {
-        statusEl.innerHTML = '<span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:10px;">❌ PAYMENT FAILED</span>';
+        statusEl.innerHTML = '<span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:10px;">❌ REJECTED</span>';
       }
 
       document.getElementById('slipNights').innerText = nights + ' Night(s)';
