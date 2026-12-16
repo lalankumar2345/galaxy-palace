@@ -8,6 +8,7 @@ import { Admin } from './admin.entity';
 @Injectable()
 export class AppService implements OnModuleInit {
   private currentOtp: { code: string; expiresAt: number } | null = null;
+  private showRoomPrice = true;
 
   constructor(
     @InjectRepository(Room)
@@ -18,23 +19,29 @@ export class AppService implements OnModuleInit {
     private readonly adminRepo: Repository<Admin>,
   ) {}
 
-  // Server start hone par sirf ek baar 18 rooms aur default admin seed karega (purana data delete nahi hoga)
+  // Server start hone par 18 rooms aur default admin seed karega
   async onModuleInit() {
     const roomCount = await this.roomRepo.count();
     if (roomCount === 0) {
       const initialRooms: Partial<Room>[] = [
-        ...Array.from({ length: 9 }, (_, i) => ({
-          roomNumber: `${101 + i}`,
-          type: 'AC',
-          price: 1500,
-          isBooked: false,
-        })),
-        ...Array.from({ length: 9 }, (_, i) => ({
-          roomNumber: `${110 + i}`,
-          type: 'Non-AC',
-          price: 900,
-          isBooked: false,
-        })),
+        { roomNumber: '102', type: 'AC', price: 1800, isBooked: false },
+        { roomNumber: '103', type: 'Non-AC', price: 1000, isBooked: false },
+        { roomNumber: '104', type: 'Non-AC', price: 1000, isBooked: false },
+        { roomNumber: '105', type: 'Non-AC', price: 1000, isBooked: false },
+        { roomNumber: '106', type: 'AC', price: 1600, isBooked: false },
+        { roomNumber: '107', type: 'AC', price: 1800, isBooked: false },
+        { roomNumber: '108', type: 'AC', price: 1600, isBooked: false },
+        { roomNumber: '109', type: 'Non-AC', price: 800, isBooked: false },
+        { roomNumber: '110', type: 'Non-AC', price: 1000, isBooked: false },
+        { roomNumber: '201', type: 'AC', price: 1800, isBooked: false },
+        { roomNumber: '202', type: 'Non-AC', price: 1000, isBooked: false },
+        { roomNumber: '203', type: 'Non-AC', price: 1000, isBooked: false },
+        { roomNumber: '204', type: 'AC', price: 1600, isBooked: false },
+        { roomNumber: '205', type: 'AC', price: 1600, isBooked: false },
+        { roomNumber: '206', type: 'AC', price: 1800, isBooked: false },
+        { roomNumber: '207', type: 'AC', price: 1600, isBooked: false },
+        { roomNumber: '208', type: 'Non-AC', price: 1000, isBooked: false },
+        { roomNumber: '209', type: 'Non-AC', price: 1000, isBooked: false },
       ];
       await this.roomRepo.save(initialRooms);
       console.log('✅ 18 Rooms database mein initialize ho gaye!');
@@ -51,6 +58,35 @@ export class AppService implements OnModuleInit {
     }
   }
 
+  // Price Show / Hide Flag Getters & Setters
+  async getShowRoomPrice(): Promise<boolean> {
+    return this.showRoomPrice;
+  }
+
+  async setShowRoomPrice(isVisible: boolean): Promise<void> {
+    this.showRoomPrice = isVisible;
+  }
+
+  // Admin Dashboard se Room Number, Type aur Price Update karein
+  async updateRoomDetails(
+    roomId: number,
+    roomNumber: string,
+    type: string,
+    price: number,
+  ): Promise<void> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) return;
+
+    if (roomNumber) room.roomNumber = roomNumber;
+    if (type) {
+      if ('type' in room) (room as any).type = type;
+      if ('roomType' in room) (room as any).roomType = type;
+    }
+    if (price > 0) room.price = price;
+
+    await this.roomRepo.save(room);
+  }
+
   // 1. Sabhi rooms aur kisi specific date ki availability database se nikalein
   async getAllRooms(selectedDate?: string): Promise<any[]> {
     const rooms = await this.roomRepo.find({ order: { id: 'ASC' } });
@@ -65,39 +101,57 @@ export class AppService implements OnModuleInit {
       });
 
     return rooms.map((room) => {
-      const activeBooking = allBookings.find((b: any) => {
+      // Pehle us room ki active (non-checked-out) booking dhundhein
+      const activeBookingsForRoom = allBookings.filter((b: any) => {
         const isSameRoom =
           Number(b.roomId) === Number(room.id) ||
           String(b.roomNumber || '').trim() === String(room.roomNumber).trim();
 
-        if (!isSameRoom || b.status === 'Checked-Out') return false;
+        return isSameRoom && b.status !== 'Checked-Out';
+      });
 
+      // Date ke hisab se matching booking
+      const dateMatchedBooking = activeBookingsForRoom.find((b: any) => {
         const bCheckIn = b.checkInDate || b.checkIn || '';
         const bCheckOut = b.checkOutDate || b.checkOut || '';
-
         return (
-          (bCheckIn &&
-            bCheckOut &&
-            targetDate >= bCheckIn &&
-            targetDate < bCheckOut) ||
-          room.isBooked
+          bCheckIn &&
+          bCheckOut &&
+          targetDate >= bCheckIn &&
+          targetDate < bCheckOut
         );
       });
 
-      if (activeBooking) {
+      // Agar selectedDate pass nahi hui (Admin Dashboard) aur room manually booked hai
+      const currentBooking =
+        dateMatchedBooking ||
+        (!selectedDate && room.isBooked ? activeBookingsForRoom[0] : null);
+
+      if (currentBooking) {
         return {
           ...room,
           isBooked: true,
-          guestName: activeBooking.guestName,
-          mobileNumber: activeBooking.mobileNumber || activeBooking.mobile || '',
-          checkInDate: activeBooking.checkInDate || activeBooking.checkIn || '',
-          checkOutDate: activeBooking.checkOutDate || activeBooking.checkOut || '',
-          purpose: activeBooking.purpose || 'Normal Stay',
-          transactionId: activeBooking.transactionId || '',
+          guestName: currentBooking.guestName,
+          mobileNumber:
+            currentBooking.mobileNumber || currentBooking.mobile || '',
+          checkInDate:
+            currentBooking.checkInDate || currentBooking.checkIn || '',
+          checkOutDate:
+            currentBooking.checkOutDate || currentBooking.checkOut || '',
+          purpose: currentBooking.purpose || 'Normal Stay',
+          transactionId: currentBooking.transactionId || '',
         };
       }
 
-      return { ...room, isBooked: false };
+      return {
+        ...room,
+        isBooked: false,
+        guestName: null,
+        mobileNumber: null,
+        checkInDate: null,
+        checkOutDate: null,
+        transactionId: null,
+      };
     });
   }
 
@@ -107,13 +161,15 @@ export class AppService implements OnModuleInit {
       order: { id: 'DESC' },
     });
 
-    return allBookings.map((b: any) => ({
-      ...b,
-      mobileNumber: b.mobileNumber || b.mobile || '',
-      checkInDate: b.checkInDate || b.checkIn || '',
-      checkOutDate: b.checkOutDate || b.checkOut || '',
-      purpose: b.purpose || 'Normal Stay',
-    }));
+    return allBookings
+      .filter((b: any) => b.status !== 'Checked-Out')
+      .map((b: any) => ({
+        ...b,
+        mobileNumber: b.mobileNumber || b.mobile || '',
+        checkInDate: b.checkInDate || b.checkIn || '',
+        checkOutDate: b.checkOutDate || b.checkOut || '',
+        purpose: b.purpose || 'Normal Stay',
+      }));
   }
 
   // 3. Naya room book karein aur permanently MySQL/TiDB mein save karein
@@ -152,7 +208,9 @@ export class AppService implements OnModuleInit {
     });
 
     if (isAlreadyBooked) {
-      throw new Error(`Room ${room.roomNumber} in dates par pehle se booked hai!`);
+      throw new Error(
+        `Room ${room.roomNumber} in dates par pehle se booked hai!`,
+      );
     }
 
     const cleanPurpose =
@@ -263,7 +321,7 @@ export class AppService implements OnModuleInit {
     };
   }
 
-  // 6. Room Checkout (Khali) karein
+  // 6. Room Checkout (Khali) karein — Safe & Guaranteed Reset
   async checkoutRoom(roomId: number): Promise<void> {
     const room = await this.roomRepo.findOne({ where: { id: roomId } });
     if (room) {
@@ -279,8 +337,11 @@ export class AppService implements OnModuleInit {
           String(b.roomNumber || '').trim() === String(room.roomNumber).trim());
 
       if (isSameRoom && b.status !== 'Checked-Out') {
-        b.status = 'Checked-Out';
-        await this.bookingRepo.save(b);
+        try {
+          await this.bookingRepo.update(b.id, { status: 'Checked-Out' } as any);
+        } catch (err) {
+          console.error('Booking checkout update warning:', err);
+        }
       }
     }
   }
@@ -305,7 +366,7 @@ export class AppService implements OnModuleInit {
     }
   }
 
-  // 8. Registered Email par 6-digit OTP bhejein (Brevo API ke saath - Fast & Non-Blocking)
+  // 8. Registered Email par 6-digit OTP bhejein (Brevo API ke saath)
   async sendPasswordOtp(email: string): Promise<boolean> {
     const dbAdmin = await this.adminRepo.findOne({ where: {} });
     const registeredEmail = (
