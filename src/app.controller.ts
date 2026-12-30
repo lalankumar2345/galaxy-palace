@@ -528,7 +528,7 @@ export class AppController {
     });
   }
 
-  // 5. Show Admin Dashboard (IST Timezone + Every-Night Total Revenue + Group Dedupe)
+  // 5. Show Admin Dashboard (IST Timezone + Years up to 2050 + Every-Night Revenue)
   @Get('admin')
   async adminDashboard(
     @Req() req: Request,
@@ -640,6 +640,21 @@ export class AppController {
       seenPendingGroups,
     );
 
+    const currentIstYear = Number(istMeta.year) || 2026;
+    const maxSupportedYear = 2050;
+    const dbYears = (stats.yearsList || [])
+      .map((y: any) => String(y).trim())
+      .filter((y: string) => /^\d{4}$/.test(y));
+
+    const futureAndCurrentYears: string[] = [];
+    for (let yr = maxSupportedYear; yr >= currentIstYear; yr--) {
+      futureAndCurrentYears.push(String(yr));
+    }
+
+    const mergedYearsList = Array.from(
+      new Set([...futureAndCurrentYears, ...dbYears]),
+    ).sort((a, b) => Number(b) - Number(a));
+
     return res.render('admin-dashboard', {
       rooms,
       availableRooms,
@@ -649,8 +664,8 @@ export class AppController {
       history: mappedHistory,
       totalEarning: paymentTotalRevenue,
       pendingEarning: pendingPaymentRevenue,
-      yearsList: stats.yearsList,
-      selectedYear: stats.selectedYear,
+      yearsList: mergedYearsList,
+      selectedYear: stats.selectedYear || 'all',
       showPrice,
       timeZone: this.hotelTimeZone,
       istMeta,
@@ -938,6 +953,148 @@ export class AppController {
     } catch (error: any) {
       return res.status(404).send(error?.message || 'Receipt not found');
     }
+  }
+
+  // 5C-5. Admin Consolidated Mobile Slip (All Rooms Status-Wise Table for Print/PDF)
+  @Get('admin/mobile-slip')
+  async adminMobileSlip(
+    @Query('mobile') mobile: string,
+    @Query('format') format: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    if (req.cookies?.['admin_logged_in'] !== 'true') {
+      return res.redirect('/admin/login');
+    }
+
+    const cleanMobile = this.normalizeMobile(mobile || '');
+    if (cleanMobile.length !== 10) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Please enter a valid 10-digit booking mobile number.',
+      });
+    }
+
+    const rooms = await this.appService.getAllRooms();
+    const allBookings = await this.appService.getAllBookings();
+
+    const matched = (allBookings || []).filter((b: any) => {
+      const bMob = this.normalizeMobile(b.mobile || b.mobileNumber || '');
+      return bMob === cleanMobile;
+    });
+
+    const rows = matched.map((item: any) => {
+      const rawTxn = String(item.transactionId || '').trim();
+      const statusRaw = String(item.status || '').trim();
+      const isRejectedOrCancelled =
+        statusRaw === 'Rejected' ||
+        statusRaw === 'Cancelled' ||
+        rawTxn === 'FAILED' ||
+        rawTxn.startsWith('FAILED:');
+      const isPending = !isRejectedOrCancelled && rawTxn.startsWith('PENDING:');
+      const statusLabel = isRejectedOrCancelled
+        ? statusRaw === 'Cancelled'
+          ? 'Cancelled'
+          : 'Rejected'
+        : isPending
+          ? 'Pending Verify'
+          : 'Confirmed';
+
+      const roomObj = rooms.find(
+        (r: any) =>
+          String(r.roomNumber || '').trim() ===
+          String(item.roomNumber || '').trim(),
+      );
+
+      const checkInVal = item.checkInDate || item.checkIn;
+      const checkOutVal = item.checkOutDate || item.checkOut;
+      const nights = this.calculateNights(checkInVal, checkOutVal);
+      const listedPerNight = Number(roomObj?.price || 0);
+      const listedAmount =
+        listedPerNight > 0
+          ? listedPerNight * nights
+          : Number(item.roomAmount || item.amount || 0);
+      const slipAmount = isRejectedOrCancelled ? 0 : listedAmount;
+
+      return {
+        id: item.id,
+        bookingGroupId: item.bookingGroupId || '-',
+        roomNumber: String(item.roomNumber || roomObj?.roomNumber || '-'),
+        roomType:
+          item.roomType || (roomObj ? this.normalizeRoomType(roomObj) : 'AC'),
+        guestName: item.guestName || '-',
+        mobile: cleanMobile,
+        payerRef: rawTxn.replace(/^(PENDING:|FAILED:)/, '') || '-',
+        checkIn: String(checkInVal || '').slice(0, 10) || '-',
+        checkOut: String(checkOutVal || '').slice(0, 10) || '-',
+        nights,
+        status: statusLabel,
+        isRejected: isRejectedOrCancelled,
+        isPending,
+        isConfirmed: !isRejectedOrCancelled && !isPending,
+        listedAmount,
+        slipAmount,
+      };
+    });
+
+    const totalListed = rows.reduce((s, r) => s + r.listedAmount, 0);
+    const totalPayable = rows.reduce((s, r) => s + r.slipAmount, 0);
+    const confirmedTotal = rows
+      .filter((r) => r.isConfirmed)
+      .reduce((s, r) => s + r.slipAmount, 0);
+    const pendingTotal = rows
+      .filter((r) => r.isPending)
+      .reduce((s, r) => s + r.slipAmount, 0);
+
+    const istMeta = this.formatIstMeta();
+
+    if (format === 'json') {
+      return res.json({
+        ok: true,
+        mobile: cleanMobile,
+        generatedAt: istMeta.dateTimeDisplay,
+        count: rows.length,
+        rows,
+        summary: {
+          totalListed,
+          totalPayable,
+          confirmedTotal,
+          pendingTotal,
+        },
+      });
+    }
+
+    return res.render('receipt', {
+      hotelName: 'Hotel Galaxy Palace & Rest House',
+      hotelAddress: 'Main Road / Station Road, Sultanganj, Bhagalpur, Bihar',
+      booking: rows[0] || {
+        id: 'ALL',
+        guestName: rows[0]?.guestName || 'Guest',
+        mobile: cleanMobile,
+        checkIn: rows[0]?.checkIn || '-',
+        checkOut: rows[0]?.checkOut || '-',
+        purpose: 'Consolidated Mobile Slip',
+        paymentMethod: 'Multi-Room Summary',
+        transactionId: rows[0]?.payerRef || '-',
+      },
+      rooms: rows.map((r) => ({
+        ...r,
+        effectiveAmount: r.slipAmount,
+      })),
+      nights: rows[0]?.nights || 1,
+      totalAmount: totalPayable,
+      backUrl: '/admin',
+      timeZone: this.hotelTimeZone,
+      istDate: istMeta.dateDisplay,
+      istMonthYear: istMeta.monthYear,
+      isConsolidatedSlip: true,
+      summary: {
+        totalListed,
+        totalPayable,
+        confirmedTotal,
+        pendingTotal,
+      },
+    });
   }
 
   // 5D. Booking Records Page
