@@ -13,6 +13,25 @@ import {
 import type { Response, Request } from 'express';
 import { AppService } from './app.service';
 
+interface MobileSlipRow {
+  id: any;
+  bookingGroupId: string;
+  roomNumber: string;
+  roomType: 'AC' | 'Non-AC';
+  guestName: string;
+  mobile: string;
+  payerRef: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  status: 'Confirmed' | 'Pending Verify' | 'Rejected' | 'Cancelled';
+  isRejected: boolean;
+  isPending: boolean;
+  isConfirmed: boolean;
+  listedAmount: number;
+  slipAmount: number;
+}
+
 @Controller()
 export class AppController {
   private showRoomPriceFlag = true;
@@ -983,7 +1002,7 @@ export class AppController {
       return bMob === cleanMobile;
     });
 
-    const rows = matched.map((item: any) => {
+    const rows: MobileSlipRow[] = matched.map((item: any) => {
       const rawTxn = String(item.transactionId || '').trim();
       const statusRaw = String(item.status || '').trim();
       const isRejectedOrCancelled =
@@ -992,7 +1011,7 @@ export class AppController {
         rawTxn === 'FAILED' ||
         rawTxn.startsWith('FAILED:');
       const isPending = !isRejectedOrCancelled && rawTxn.startsWith('PENDING:');
-      const statusLabel = isRejectedOrCancelled
+      const statusLabel: MobileSlipRow['status'] = isRejectedOrCancelled
         ? statusRaw === 'Cancelled'
           ? 'Cancelled'
           : 'Rejected'
@@ -1064,24 +1083,40 @@ export class AppController {
       });
     }
 
+    const firstRow: MobileSlipRow | undefined = rows[0];
+    const bookingPayload = firstRow
+      ? {
+          id: firstRow.id,
+          bookingGroupId: firstRow.bookingGroupId,
+          guestName: firstRow.guestName,
+          mobile: firstRow.mobile,
+          checkIn: firstRow.checkIn,
+          checkOut: firstRow.checkOut,
+          purpose: 'Consolidated Mobile Slip',
+          paymentMethod: 'Multi-Room Summary',
+          transactionId: firstRow.payerRef,
+        }
+      : {
+          id: 'ALL',
+          bookingGroupId: '-',
+          guestName: 'Guest',
+          mobile: cleanMobile,
+          checkIn: '-',
+          checkOut: '-',
+          purpose: 'Consolidated Mobile Slip',
+          paymentMethod: 'Multi-Room Summary',
+          transactionId: '-',
+        };
+
     return res.render('receipt', {
       hotelName: 'Hotel Galaxy Palace & Rest House',
       hotelAddress: 'Main Road / Station Road, Sultanganj, Bhagalpur, Bihar',
-      booking: rows[0] || {
-        id: 'ALL',
-        guestName: rows[0]?.guestName || 'Guest',
-        mobile: cleanMobile,
-        checkIn: rows[0]?.checkIn || '-',
-        checkOut: rows[0]?.checkOut || '-',
-        purpose: 'Consolidated Mobile Slip',
-        paymentMethod: 'Multi-Room Summary',
-        transactionId: rows[0]?.payerRef || '-',
-      },
+      booking: bookingPayload,
       rooms: rows.map((r) => ({
         ...r,
         effectiveAmount: r.slipAmount,
       })),
-      nights: rows[0]?.nights || 1,
+      nights: firstRow?.nights ?? 1,
       totalAmount: totalPayable,
       backUrl: '/admin',
       timeZone: this.hotelTimeZone,
