@@ -268,7 +268,7 @@ export class AppController {
 
       let resolvedRoomType = body.roomType;
       let resolvedAmount = body.amount;
-      let resolvedRoomId = body.newRoomId ? Number(body.newRoomId) : undefined;
+      const resolvedRoomId = body.newRoomId ? Number(body.newRoomId) : undefined;
 
       if (resolvedRoomId) {
         const allRooms: any[] = await this.appService.getAllRooms();
@@ -479,7 +479,7 @@ export class AppController {
     });
   }
 
-  // 5. Show Admin Dashboard
+  // 5. Show Admin Dashboard (Live Payment-Based Total Revenue from Booking History)
   @Get('admin')
   async adminDashboard(
     @Req() req: Request,
@@ -501,10 +501,12 @@ export class AppController {
 
     const mappedHistory = (stats.history || []).map((item: any) => {
       const rawTxn = String(item.transactionId || '').trim();
-      const isRejectedStatus = item.status === 'Rejected';
-      const isPending = !isRejectedStatus && rawTxn.startsWith('PENDING:');
+      const statusStr = String(item.status || '').trim();
+      const isRejectedOrCancelled =
+        statusStr === 'Rejected' || statusStr === 'Cancelled';
+      const isPending = !isRejectedOrCancelled && rawTxn.startsWith('PENDING:');
       const isFailed =
-        isRejectedStatus ||
+        isRejectedOrCancelled ||
         !rawTxn ||
         rawTxn === 'FAILED' ||
         rawTxn.startsWith('FAILED:');
@@ -515,10 +517,21 @@ export class AppController {
           String(r.roomNumber || '').trim() ===
           String(item.roomNumber || '').trim(),
       );
-      const individualAmount =
+
+      const checkInVal = item.checkInDate || item.checkIn;
+      const checkOutVal = item.checkOutDate || item.checkOut;
+      const nights = this.calculateNights(checkInVal, checkOutVal);
+
+      const baseAmount =
         Number(item.roomAmount) > 0
           ? Number(item.roomAmount)
-          : Number(roomObj?.price || item.amount || 0);
+          : Number(roomObj?.price || 0) * nights;
+
+      const isConfirmedPaid =
+        !isRejectedOrCancelled &&
+        !isPending &&
+        !isFailed &&
+        (statusStr === 'Confirmed' || statusStr === 'Paid' || !statusStr);
 
       return {
         ...item,
@@ -527,13 +540,20 @@ export class AppController {
         cleanTransactionId: cleanTxn === 'FAILED' ? '' : cleanTxn,
         isPending,
         isFailed,
-        isPaid: !isPending && !isFailed,
-        displayAmount: isRejectedStatus ? 0 : individualAmount,
+        isPaid: isConfirmedPaid,
+        displayAmount: isRejectedOrCancelled ? 0 : baseAmount,
       };
     });
 
-    const calculatedTotalEarning = mappedHistory
-      .filter((item: any) => !item.isFailed)
+    const paymentTotalRevenue = mappedHistory
+      .filter((item: any) => item.isPaid)
+      .reduce(
+        (sum: number, item: any) => sum + Number(item.displayAmount || 0),
+        0,
+      );
+
+    const pendingPaymentRevenue = mappedHistory
+      .filter((item: any) => item.isPending)
       .reduce(
         (sum: number, item: any) => sum + Number(item.displayAmount || 0),
         0,
@@ -546,7 +566,8 @@ export class AppController {
       availableCount,
       bookedCount,
       history: mappedHistory,
-      totalEarning: calculatedTotalEarning || stats.totalEarning,
+      totalEarning: paymentTotalRevenue,
+      pendingEarning: pendingPaymentRevenue,
       yearsList: stats.yearsList,
       selectedYear: stats.selectedYear,
       showPrice,
@@ -776,7 +797,11 @@ export class AppController {
           ? await serviceAny.getReceiptData(Number(id))
           : null;
 
-      if (!data && cleanMobile && typeof serviceAny.getBookingsByMobile === 'function') {
+      if (
+        !data &&
+        cleanMobile &&
+        typeof serviceAny.getBookingsByMobile === 'function'
+      ) {
         const groups = await serviceAny.getBookingsByMobile(cleanMobile);
         const grp =
           (groups || []).find((g: any) =>
