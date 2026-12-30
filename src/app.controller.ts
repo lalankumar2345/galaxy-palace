@@ -16,6 +16,7 @@ import { AppService } from './app.service';
 @Controller()
 export class AppController {
   private showRoomPriceFlag = true;
+  private readonly hotelTimeZone = 'Asia/Kolkata';
 
   constructor(private readonly appService: AppService) {}
 
@@ -23,12 +24,57 @@ export class AppController {
     return String(raw || '').replace(/\D/g, '').slice(-10);
   }
 
+  private formatIstMeta(rawDate?: string | Date) {
+    const dt = rawDate ? new Date(rawDate) : new Date();
+    const safeDate = Number.isNaN(dt.getTime()) ? new Date() : dt;
+
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: this.hotelTimeZone,
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).formatToParts(safeDate);
+
+    const map: Record<string, string> = {};
+    for (const p of parts) {
+      if (p.type !== 'literal') map[p.type] = p.value;
+    }
+
+    const monthName = new Intl.DateTimeFormat('en-US', {
+      timeZone: this.hotelTimeZone,
+      month: 'long',
+    }).format(safeDate);
+
+    const day = map.day || '01';
+    const month = map.month || '01';
+    const year = map.year || '2026';
+    const hour = map.hour || '12';
+    const minute = map.minute || '00';
+    const dayPeriod = (map.dayPeriod || 'PM').toUpperCase();
+
+    return {
+      timeZone: this.hotelTimeZone,
+      day,
+      month,
+      monthName,
+      year,
+      monthYear: `${monthName} ${year}`,
+      dateDisplay: `${day}-${month}-${year}`,
+      dateTimeDisplay: `${day}-${month}-${year}, ${hour}:${minute} ${dayPeriod} IST`,
+    };
+  }
+
   private calculateNights(checkIn?: string, checkOut?: string): number {
     if (!checkIn || !checkOut) return 1;
-    const start = new Date(checkIn).getTime();
-    const end = new Date(checkOut).getTime();
+    const inStr = String(checkIn).slice(0, 10);
+    const outStr = String(checkOut).slice(0, 10);
+    const start = new Date(`${inStr}T00:00:00+05:30`).getTime();
+    const end = new Date(`${outStr}T00:00:00+05:30`).getTime();
     if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return 1;
-    return Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+    return Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)));
   }
 
   private normalizeRoomType(room: any): 'AC' | 'Non-AC' {
@@ -52,7 +98,7 @@ export class AppController {
     const selectedDate =
       date ||
       new Date().toLocaleDateString('en-CA', {
-        timeZone: 'Asia/Kolkata',
+        timeZone: this.hotelTimeZone,
       });
     const rooms: any[] = await this.appService.getAllRooms(selectedDate);
     return (rooms || []).map((r: any) => ({
@@ -71,7 +117,7 @@ export class AppController {
     const selectedDate =
       date ||
       new Date().toLocaleDateString('en-CA', {
-        timeZone: 'Asia/Kolkata',
+        timeZone: this.hotelTimeZone,
       });
 
     const rooms = await this.appService.getAllRooms(selectedDate);
@@ -80,6 +126,7 @@ export class AppController {
     const availableCount = availableRooms.length;
     const bookedCount = rooms.length - availableCount;
     const showPrice = await this.getShowPriceState();
+    const istMeta = this.formatIstMeta();
 
     return {
       rooms,
@@ -89,6 +136,8 @@ export class AppController {
       bookedCount,
       selectedDate,
       showPrice,
+      timeZone: this.hotelTimeZone,
+      istMeta,
     };
   }
 
@@ -479,7 +528,7 @@ export class AppController {
     });
   }
 
-  // 5. Show Admin Dashboard (Live Payment-Based Total Revenue from Booking History)
+  // 5. Show Admin Dashboard (IST Timezone + Per-Night Total Revenue + Group Dedupe)
   @Get('admin')
   async adminDashboard(
     @Req() req: Request,
@@ -496,8 +545,12 @@ export class AppController {
     const availableCount = availableRooms.length;
     const bookedCount = totalRooms - availableCount;
     const showPrice = await this.getShowPriceState();
+    const istMeta = this.formatIstMeta();
 
     const stats = await this.appService.getDashboardStats(year);
+
+    const seenConfirmedGroups = new Set<string>();
+    const seenPendingGroups = new Set<string>();
 
     const mappedHistory = (stats.history || []).map((item: any) => {
       const rawTxn = String(item.transactionId || '').trim();
@@ -521,11 +574,20 @@ export class AppController {
       const checkInVal = item.checkInDate || item.checkIn;
       const checkOutVal = item.checkOutDate || item.checkOut;
       const nights = this.calculateNights(checkInVal, checkOutVal);
+      const rowMeta = this.formatIstMeta(
+        item.createdAt || item.bookingDate || checkInVal,
+      );
 
-      const baseAmount =
-        Number(item.roomAmount) > 0
-          ? Number(item.roomAmount)
-          : Number(roomObj?.price || 0) * nights;
+      const listedPerNight = Number(roomObj?.price || 0);
+      const calculatedByNights =
+        listedPerNight > 0
+          ? listedPerNight * nights
+          : Number(item.roomAmount || item.amount || 0);
+
+      const hasRoomAmount = Number(item.roomAmount) > 0;
+      const rowNightTotal = hasRoomAmount
+        ? Number(item.roomAmount)
+        : calculatedByNights;
 
       const isConfirmedPaid =
         !isRejectedOrCancelled &&
@@ -533,31 +595,52 @@ export class AppController {
         !isFailed &&
         (statusStr === 'Confirmed' || statusStr === 'Paid' || !statusStr);
 
+      const grpKey = String(item.bookingGroupId || '').trim();
+
       return {
         ...item,
+        nights,
+        istDate: rowMeta.dateDisplay,
+        istMonth: rowMeta.monthName,
+        istYear: rowMeta.year,
+        istMonthYear: rowMeta.monthYear,
+        istDateTime: rowMeta.dateTimeDisplay,
         roomType:
           item.roomType || (roomObj ? this.normalizeRoomType(roomObj) : 'AC'),
         cleanTransactionId: cleanTxn === 'FAILED' ? '' : cleanTxn,
         isPending,
         isFailed,
         isPaid: isConfirmedPaid,
-        displayAmount: isRejectedOrCancelled ? 0 : baseAmount,
+        amount: isRejectedOrCancelled ? 0 : rowNightTotal,
+        displayAmount: isRejectedOrCancelled ? 0 : rowNightTotal,
+        _groupKey: grpKey || `SINGLE-${item.id}`,
+        _rawGroupAmount: Number(item.amount || 0),
+        _hasRoomAmount: hasRoomAmount,
       };
     });
 
-    const paymentTotalRevenue = mappedHistory
-      .filter((item: any) => item.isPaid)
-      .reduce(
-        (sum: number, item: any) => sum + Number(item.displayAmount || 0),
-        0,
-      );
+    const sumByBucket = (rows: any[], seenSet: Set<string>) =>
+      rows.reduce((sum: number, item: any) => {
+        if (item._hasRoomAmount) {
+          return sum + Number(item.displayAmount || 0);
+        }
+        if (item.bookingGroupId && item._rawGroupAmount > 0) {
+          if (seenSet.has(item._groupKey)) return sum;
+          seenSet.add(item._groupKey);
+          return sum + item._rawGroupAmount;
+        }
+        return sum + Number(item.displayAmount || 0);
+      }, 0);
 
-    const pendingPaymentRevenue = mappedHistory
-      .filter((item: any) => item.isPending)
-      .reduce(
-        (sum: number, item: any) => sum + Number(item.displayAmount || 0),
-        0,
-      );
+    const paymentTotalRevenue = sumByBucket(
+      mappedHistory.filter((item: any) => item.isPaid),
+      seenConfirmedGroups,
+    );
+
+    const pendingPaymentRevenue = sumByBucket(
+      mappedHistory.filter((item: any) => item.isPending),
+      seenPendingGroups,
+    );
 
     return res.render('admin-dashboard', {
       rooms,
@@ -571,6 +654,9 @@ export class AppController {
       yearsList: stats.yearsList,
       selectedYear: stats.selectedYear,
       showPrice,
+      timeZone: this.hotelTimeZone,
+      istMeta,
+      dashboardIstLabel: istMeta.dateTimeDisplay,
     });
   }
 
@@ -738,6 +824,7 @@ export class AppController {
         data.booking?.checkIn,
         data.booking?.checkOut,
       );
+      const istMeta = this.formatIstMeta();
 
       return res.render('receipt', {
         hotelName: 'Hotel Galaxy Palace & Rest House',
@@ -748,6 +835,9 @@ export class AppController {
         totalAmount: data.totalAmount,
         mobileFriendly: true,
         backUrl: '/admin',
+        timeZone: this.hotelTimeZone,
+        istDate: istMeta.dateDisplay,
+        istMonthYear: istMeta.monthYear,
       });
     } catch (error: any) {
       return res.status(404).send(error?.message || 'Receipt not found');
@@ -767,6 +857,7 @@ export class AppController {
       if (!data) {
         return res.status(404).json({ error: 'Receipt not found' });
       }
+      const istMeta = this.formatIstMeta();
       return res.json({
         ...data,
         hotelName: 'Hotel Galaxy Palace & Rest House',
@@ -775,6 +866,8 @@ export class AppController {
           data.booking?.checkIn,
           data.booking?.checkOut,
         ),
+        timeZone: this.hotelTimeZone,
+        istMeta,
       });
     } catch (error: any) {
       return res.status(404).json({ error: error?.message || 'Not found' });
@@ -830,6 +923,7 @@ export class AppController {
         data.booking?.checkIn,
         data.booking?.checkOut,
       );
+      const istMeta = this.formatIstMeta();
 
       return res.render('receipt', {
         hotelName: 'Hotel Galaxy Palace & Rest House',
@@ -839,6 +933,9 @@ export class AppController {
         nights,
         totalAmount: data.totalAmount,
         backUrl: '/',
+        timeZone: this.hotelTimeZone,
+        istDate: istMeta.dateDisplay,
+        istMonthYear: istMeta.monthYear,
       });
     } catch (error: any) {
       return res.status(404).send(error?.message || 'Receipt not found');
