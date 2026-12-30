@@ -528,7 +528,7 @@ export class AppController {
     });
   }
 
-  // 5. Show Admin Dashboard (IST Timezone + Per-Night Total Revenue + Group Dedupe)
+  // 5. Show Admin Dashboard (IST Timezone + Every-Night Total Revenue + Group Dedupe)
   @Get('admin')
   async adminDashboard(
     @Req() req: Request,
@@ -579,15 +579,15 @@ export class AppController {
       );
 
       const listedPerNight = Number(roomObj?.price || 0);
-      const calculatedByNights =
+      const storedRoomAmt = Number(item.roomAmount || 0);
+      const storedRawAmt = Number(item.amount || 0);
+
+      const rowNightTotal =
         listedPerNight > 0
           ? listedPerNight * nights
-          : Number(item.roomAmount || item.amount || 0);
-
-      const hasRoomAmount = Number(item.roomAmount) > 0;
-      const rowNightTotal = hasRoomAmount
-        ? Number(item.roomAmount)
-        : calculatedByNights;
+          : storedRoomAmt > 0
+            ? storedRoomAmt
+            : storedRawAmt;
 
       const isConfirmedPaid =
         !isRejectedOrCancelled &&
@@ -614,20 +614,18 @@ export class AppController {
         amount: isRejectedOrCancelled ? 0 : rowNightTotal,
         displayAmount: isRejectedOrCancelled ? 0 : rowNightTotal,
         _groupKey: grpKey || `SINGLE-${item.id}`,
-        _rawGroupAmount: Number(item.amount || 0),
-        _hasRoomAmount: hasRoomAmount,
+        _usePerRowNightTotal: listedPerNight > 0 || storedRoomAmt > 0,
       };
     });
 
     const sumByBucket = (rows: any[], seenSet: Set<string>) =>
       rows.reduce((sum: number, item: any) => {
-        if (item._hasRoomAmount) {
+        if (item._usePerRowNightTotal) {
           return sum + Number(item.displayAmount || 0);
         }
-        if (item.bookingGroupId && item._rawGroupAmount > 0) {
+        if (item.bookingGroupId) {
           if (seenSet.has(item._groupKey)) return sum;
           seenSet.add(item._groupKey);
-          return sum + item._rawGroupAmount;
         }
         return sum + Number(item.displayAmount || 0);
       }, 0);
