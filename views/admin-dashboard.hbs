@@ -151,6 +151,14 @@
       color: #0b132b;
     }
 
+    .card-sub {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #b45309;
+      margin-top: 2px;
+    }
+
     .card-icon {
       width: 34px;
       height: 34px;
@@ -644,6 +652,7 @@
         <div>
           <h3>Total Revenue</h3>
           <p style="color:#b45309;">₹{{totalEarning}}</p>
+          <span class="card-sub">Pending: ₹{{pendingEarning}}</span>
         </div>
         <div class="card-icon" style="background:#fef3c7;">💰</div>
       </div>
@@ -807,7 +816,7 @@
         <div class="filter-row">
           <input type="text" id="historySearch" placeholder="🔍 Search guest/room/mobile..." onkeyup="filterHistoryTable()">
           <form method="GET" action="/admin" style="margin:0; min-width:105px;">
-            <select name="year" id="yearFilter" onchange="this.form.submit()">
+            <select name="year" id="yearFilter" data-selected="{{selectedYear}}" onchange="this.form.submit()">
               <option value="all">All Years</option>
               {{#each yearsList}}
                 <option value="{{this}}">{{this}}</option>
@@ -951,7 +960,7 @@
     const isAdminPriceVisible = {{#if showPrice}}true{{else}}false{{/if}};
     let isAdminPaymentUnlocked = false;
 
-    // Fix Top KPI Cards Count
+    // Fix Top KPI Cards Count & Sync Year Filter
     window.addEventListener('DOMContentLoaded', function() {
       const allRows = document.querySelectorAll('#roomsStatusTable tbody tr');
       const total = allRows.length || 18;
@@ -967,6 +976,12 @@
       document.getElementById('kpiTotalRooms').innerText = total;
       document.getElementById('kpiBookedRooms').innerText = booked;
       document.getElementById('kpiAvailRooms').innerText = avail;
+
+      const yearSel = document.getElementById('yearFilter');
+      const selectedYr = yearSel?.getAttribute('data-selected');
+      if (yearSel && selectedYr) {
+        yearSel.value = selectedYr;
+      }
     });
 
     function resetAdminPayStep() {
