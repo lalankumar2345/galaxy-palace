@@ -839,6 +839,12 @@
           </form>
         </div>
 
+        <div style="display:flex; gap:6px; margin-bottom:6px; flex-shrink:0;">
+          <button type="button" onclick="openMobileSlipModal()" style="width:100%; background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none; padding:6px 10px; border-radius:6px; font-weight:800; font-size:11px; cursor:pointer;">
+            📄 Consolidated Mobile Slip (All Rooms Table PDF)
+          </button>
+        </div>
+
         <div class="table-scroll">
           <table id="historyTable">
             <thead>
@@ -966,6 +972,52 @@
       <div class="slip-actions">
         <button type="button" class="btn-print-slip" onclick="window.print()">🖨️ Print / Save PDF Receipt</button>
         <button type="button" class="btn-close-slip" onclick="closeReceiptSlip()">✖ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSOLIDATED MOBILE SLIP MODAL (ALL ROOMS STATUS-WISE TABLE PDF) -->
+  <div class="slip-overlay" id="mobileSlipOverlay" onclick="if(event.target===this) closeMobileSlipModal()">
+    <div class="slip-modal" id="mobileSlipModalBox" style="max-width: 720px;">
+      <div class="slip-head">
+        <h3>HOTEL GALAXY PALACE</h3>
+        <p>Consolidated Room Status-Wise Booking Slip • Mobile Search</p>
+      </div>
+      <div class="slip-body">
+        <div class="slip-actions" style="padding:0 0 10px 0; background:transparent; gap:8px;">
+          <input type="tel" id="mobileSlipInput" maxlength="10" placeholder="Enter 10-digit booking mobile no..." style="margin:0; flex:1;" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+          <button type="button" class="btn-edit-room" style="padding:7px 12px; font-size:11.5px;" onclick="loadMobileSlipPreview()">🔍 Load Table</button>
+          <button type="button" class="btn-print-slip" style="flex:0 0 auto; padding:7px 12px; font-size:11.5px;" onclick="openMobileSlipPrintPage()">🖨️ Single PDF</button>
+        </div>
+
+        <div id="mobileSlipMeta" style="font-size:11.5px; color:#334155; margin-bottom:8px; font-weight:600;"></div>
+
+        <div class="table-scroll" style="max-height:280px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Type</th>
+                <th>Guest</th>
+                <th>Stay</th>
+                <th>Status</th>
+                <th>Listed</th>
+                <th>Slip Amt</th>
+              </tr>
+            </thead>
+            <tbody id="mobileSlipTableBody">
+              <tr><td colspan="7" style="text-align:center; color:#64748b;">Mobile number daal kar Load Table click karein.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="slip-total-box" id="mobileSlipSummaryBox" style="display:none;">
+          <span id="mobileSlipCounts">Confirmed: ₹0 • Pending: ₹0</span>
+          <span id="mobileSlipTotal">Total: ₹0</span>
+        </div>
+      </div>
+      <div class="slip-actions">
+        <button type="button" class="btn-close-slip" onclick="closeMobileSlipModal()">✖ Close</button>
       </div>
     </div>
   </div>
@@ -1182,6 +1234,74 @@
 
     function closeReceiptSlip() {
       document.getElementById('slipOverlay').style.display = 'none';
+    }
+
+    // Consolidated Mobile Slip Modal Functions
+    function openMobileSlipModal(prefillMobile = '') {
+      const inp = document.getElementById('mobileSlipInput');
+      if (prefillMobile) {
+        inp.value = String(prefillMobile).replace(/\D/g, '').slice(-10);
+      }
+      document.getElementById('mobileSlipOverlay').style.display = 'flex';
+      inp.focus();
+      if (inp.value.length === 10) loadMobileSlipPreview();
+    }
+
+    function closeMobileSlipModal() {
+      document.getElementById('mobileSlipOverlay').style.display = 'none';
+    }
+
+    async function loadMobileSlipPreview() {
+      const mobile = (document.getElementById('mobileSlipInput').value || '').replace(/\D/g, '').slice(-10);
+      const tbody = document.getElementById('mobileSlipTableBody');
+      const meta = document.getElementById('mobileSlipMeta');
+      const sumBox = document.getElementById('mobileSlipSummaryBox');
+
+      if (mobile.length !== 10) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#dc2626;">Valid 10-digit mobile number daalein.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading...</td></tr>';
+      const res = await fetch(`/admin/mobile-slip?mobile=${encodeURIComponent(mobile)}&format=json`);
+      const data = await res.json();
+
+      if (!data.ok || !data.rows?.length) {
+        meta.innerText = '';
+        sumBox.style.display = 'none';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#b91c1c;">Is mobile number par koi booking nahi mili.</td></tr>';
+        return;
+      }
+
+      meta.innerText = `Mobile: ${data.mobile} • Records: ${data.count} • Generated: ${data.generatedAt}`;
+      tbody.innerHTML = data.rows.map(r => {
+        const badgeClass = r.isRejected ? 'pay-badge-failed' : (r.isPending ? 'pay-badge-pending' : 'pay-badge-done');
+        return `
+          <tr>
+            <td><b>Room ${r.roomNumber}</b></td>
+            <td>${r.roomType}</td>
+            <td>${r.guestName}</td>
+            <td>${r.checkIn} → ${r.checkOut} (${r.nights}N)</td>
+            <td><span class="${badgeClass}">${r.status}</span></td>
+            <td style="${r.isRejected ? 'text-decoration:line-through;color:#94a3b8;' : ''}">₹${r.listedAmount}</td>
+            <td><b>₹${r.slipAmount}</b></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('mobileSlipCounts').innerText =
+        `Confirmed: ₹${data.summary.confirmedTotal} • Pending: ₹${data.summary.pendingTotal}`;
+      document.getElementById('mobileSlipTotal').innerText = `Payable Total: ₹${data.summary.totalPayable}`;
+      sumBox.style.display = 'flex';
+    }
+
+    function openMobileSlipPrintPage() {
+      const mobile = (document.getElementById('mobileSlipInput').value || '').replace(/\D/g, '').slice(-10);
+      if (mobile.length !== 10) {
+        alert('Pehle 10-digit booking mobile number daalein!');
+        return;
+      }
+      window.open(`/admin/mobile-slip?mobile=${encodeURIComponent(mobile)}`, '_blank');
     }
 
     // History Search Filter
