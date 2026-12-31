@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard • Hotel Galaxy Palace, Sultanganj</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+    }
+
+    /* Desktop: Exact Single-Screen 100vh Fit */
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #e2e8f0;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Compact Royal Navy & Gold Header */
+    .navbar {
+      background: linear-gradient(90deg, #0b132b 0%, #1c2541 50%, #0b132b 100%);
+      border-bottom: 2px solid #f59e0b;
+      padding: 6px 18px;
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 12px rgba(11, 19, 43, 0.25);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid #fbbf24;
+      object-fit: cover;
+    }
+
+    .navbar h2 {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      color: #fbbf24;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .ist-pill {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid #fbbf24;
+      color: #fef08a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Website Price Toggle Pill in Navbar */
+    .price-toggle-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid #fbbf24;
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .price-toggle-pill input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: #22c55e;
+      cursor: pointer;
+    }
+
+    .navbar a {
+      color: #ffffff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11.5px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-site { background: #2563eb; border: 1px solid #93c5fd; }
+    .btn-logout { background: #dc2626; border: 1px solid #fca5a5; }
+
+    /* Main Workspace Container */
+    .workspace {
+      flex: 1;
+      height: calc(100vh - 46px);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Compact Top KPI Cards Row */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      border-left: 5px solid #0b132b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card.c-total { border-left-color: #0b132b; }
+    .card.c-avail { border-left-color: #16a34a; }
+    .card.c-booked { border-left-color: #dc2626; }
+    .card.c-earn { border-left-color: #f59e0b; background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%); }
+
+    .card h3 {
+      color: #64748b;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card p {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+      color: #0b132b;
+    }
+
+    .card-sub {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #b45309;
+      margin-top: 2px;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: #f1f5f9;
+    }
+
+    /* 3-Column Single-Screen Main Grid */
+    .main-3col {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 335px 1.14fr 1.22fr;
+      gap: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-box {
+      background: #ffffff;
+      border-radius: 11px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #0b132b;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      color: #0b132b;
+      font-size: 13px;
+      font-weight: 800;
+      border-bottom: 1.5px solid #f59e0b;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 5px 8px;
+      margin-bottom: 7px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background-color: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #f59e0b;
+      background-color: #ffffff;
+    }
+
+    /* Graph Cards in Column 1 */
+    .graph-kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+    .graph-kpi-card {
+      border-radius: 8px;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+    }
+    .graph-kpi-card.peak {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border-color: #86efac;
+    }
+    .graph-kpi-card.dip {
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      border-color: #fca5a5;
+    }
+    .graph-kpi-label {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .graph-kpi-val {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0b132b;
+      margin-top: 1px;
+    }
+    .graph-stage {
+      flex: 1;
+      min-height: 155px;
+      background: linear-gradient(180deg, #0b132b 0%, #172554 58%, #fffbeb 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .graph-legend-row {
+      margin-top: 7px;
+      padding: 6px 9px;
+      background: #0b132b;
+      color: #fef08a;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .graph-mode-btn {
+      border: 1px solid #f59e0b;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .drill-nav-btn {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .drill-nav-btn:hover {
+      background: #0b132b;
+      color: #fbbf24;
+      border-color: #f59e0b;
+    }
+
+    /* Middle & Right Columns: Compact Internal Scroll Tables */
+    .table-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      min-height: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #0b132b;
+      color: #fbbf24;
+      padding: 6px 7px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 5px 7px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 11px;
+      color: #334155;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background-color: #fffbeb;
+    }
+
+    .status-booked {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .status-free {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .pay-badge-done {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 9.5px;
+      display: inline-block;
+    }
+
+    .pay-badge-pending {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 9.5px;
+      display: inline-block;
+    }
+
+    .pay-badge-failed {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 9.5px;
+      display: inline-block;
+    }
+
+    .btn-verify-paid {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-verify-paid:hover { background: #15803d; }
+
+    .btn-verify-fail {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-verify-fail:hover { background: #b91c1c; }
+
+    .action-group {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .btn-edit-room {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 9.5px;
+      cursor: pointer;
+    }
+    .btn-edit-room:hover { background: #1d4ed8; }
+
+    .btn-checkout, .btn-delete {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: #b91c1c;
+    }
+
+    .btn-slip {
+      background: #0b132b;
+      color: #fbbf24;
+      border: 1px solid #f59e0b;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .filter-row input, .filter-row select {
+      margin-bottom: 0;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    .history-sync-bar {
+      font-size: 10px;
+      color: #0f766e;
+      font-weight: 700;
+      margin-bottom: 6px;
+      min-height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* PRINTABLE GUEST SLIP & EDIT ROOM MODAL */
+    .slip-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 19, 43, 0.78);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .slip-modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 450px;
+      border-radius: 12px;
+      border: 3px solid #0b132b;
+      overflow: hidden;
+    }
+
+    .slip-head {
+      background: linear-gradient(135deg, #0b132b, #1c2541);
+      color: #fbbf24;
+      padding: 14px 18px;
+      text-align: center;
+      border-bottom: 3px solid #f59e0b;
+    }
+
+    .slip-head h3 {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: 17px;
+      margin-bottom: 3px;
+    }
+
+    .slip-head p {
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+
+    .slip-body { padding: 14px 20px; }
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 12.5px;
+    }
+    .slip-row span:first-child { color: #64748b; font-weight: 600; }
+    .slip-row span:last-child { color: #0b132b; font-weight: 700; }
+
+    .slip-total-box {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      color: #0b132b;
+      font-size: 14.5px;
+    }
+
+    .slip-actions {
+      display: flex;
+      gap: 10px;
+      padding: 12px 20px 16px;
+      background: #f8fafc;
+    }
+
+    .btn-print-slip {
+      flex: 1;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-close-slip {
+      flex: 1;
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1100px) {
+      html, body { height: auto; overflow-y: auto; }
+      .workspace { height: auto; overflow: visible; }
+      .main-3col { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #slipModalBox, #slipModalBox * { visibility: visible; }
+      #slipModalBox {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      .slip-actions { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <div class="navbar">
+    <div class="brand-box">
+      <img src="/images/logo.jpeg" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <h2>Hotel Galaxy Palace • Admin Control Panel</h2>
+      {{#if dashboardIstLabel}}
+        <span class="ist-pill" title="Timezone: {{timeZone}}">{{dashboardIstLabel}}</span>
+      {{/if}}
+    </div>
+    <div class="nav-actions">
+      <form action="/admin/toggle-price" method="POST" style="margin:0;">
+        <label class="price-toggle-pill" title="Checked: Show Room Prices on Website | Unchecked: Hide Prices & Enable Manual Price Input">
+          <input type="checkbox" name="showPrice" onchange="this.form.submit()" {{#if showPrice}}checked{{/if}}>
+          <span>{{#if showPrice}}💰 Website Price: ON{{else}}🙈 Website Price: HIDDEN (Manual){{/if}}</span>
+        </label>
+      </form>
+
+      <a href="/" class="btn-site">🌐 View Live Website</a>
+      <a href="/admin/logout" class="btn-logout">🚪 Logout</a>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Top 4 KPI Cards -->
+    <div class="cards">
+      <div class="card c-total">
+        <div>
+          <h3>Total Rooms</h3>
+          <p id="kpiTotalRooms">{{totalRooms}}</p>
+        </div>
+        <div class="card-icon">🏨</div>
+      </div>
+      <div class="card c-avail">
+        <div>
+          <h3>Available Rooms</h3>
+          <p id="kpiAvailRooms" style="color:#16a34a;">{{availableCount}}</p>
+        </div>
+        <div class="card-icon" style="background:#dcfce7;">🟢</div>
+      </div>
+      <div class="card c-booked">
+        <div>
+          <h3>Booked / Occupied</h3>
+          <p id="kpiBookedRooms" style="color:#dc2626;">{{bookedCount}}</p>
+        </div>
+        <div class="card-icon" style="background:#fee2e2;">🔴</div>
+      </div>
+      <div class="card c-earn">
+        <div>
+          <h3>Total Revenue</h3>
+          <p style="color:#b45309;">₹{{totalEarning}}</p>
+          <span class="card-sub">Pending: ₹{{pendingEarning}}</span>
+        </div>
+        <div class="card-icon" style="background:#fef3c7;">💰</div>
+      </div>
+    </div>
+
+    <!-- 3-Column Single-Screen Layout -->
+    <div class="main-3col">
+
+      <!-- COLUMN 1: REVENUE GRAPH (YEAR -> 12 MONTHS -> FULL MONTH DATES) -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>📈 Revenue Graph</span>
+          <div style="display:flex; gap:3px;">
+            <button type="button" id="btnGraphDay" class="graph-mode-btn" onclick="switchGraphMode('day')" style="background:#e2e8f0;color:#0b132b;border-color:#cbd5e1;">Day</button>
+            <button type="button" id="btnGraphMonth" class="graph-mode-btn" onclick="switchGraphMode('month')" style="background:#e2e8f0;color:#0b132b;border-color:#cbd5e1;">Month</button>
+            <button type="button" id="btnGraph50Yr" class="graph-mode-btn" onclick="switchGraphMode('50yr')" style="background:#0b132b;color:#fbbf24;">Year</button>
+          </div>
+        </div>
+
+        <div id="graphFilterRow" style="display:none; gap:5px; margin-bottom:6px; align-items:center; flex-shrink:0;">
+          <select id="graphYearSelect" onchange="onGraphYearChange()" style="margin-bottom:0; padding:3px 6px; font-size:10.5px;"></select>
+          <button type="button" id="btnBackToYears" class="drill-nav-btn" onclick="showYearPickerList()">← Years</button>
+          <button type="button" id="btnBackToMonths" class="drill-nav-btn" onclick="showMonthPickerList()" style="display:none;">← Months</button>
+        </div>
+
+        <div id="yearListPicker" style="display:none; grid-template-columns:repeat(4,1fr); gap:3px; max-height:76px; overflow-y:auto; margin-bottom:6px; flex-shrink:0;"></div>
+        <div id="monthListPicker" style="display:none; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:6px; flex-shrink:0;"></div>
+
+        <div class="graph-kpi-grid">
+          <div class="graph-kpi-card peak">
+            <div class="graph-kpi-label" style="color:#166534;">▲ Peak Pickup</div>
+            <div id="graphPeakText" class="graph-kpi-val">-</div>
+          </div>
+          <div class="graph-kpi-card dip">
+            <div class="graph-kpi-label" style="color:#991b1b;">▼ Lowest Dip</div>
+            <div id="graphDipText" class="graph-kpi-val">-</div>
+          </div>
+        </div>
+
+        <div id="revenueSvgWrap" class="graph-stage"></div>
+
+        <div class="graph-legend-row">
+          <span id="graphHoverLabel">2001 – 2050 Trend</span>
+          <span id="graphHoverValue">Confirmed: ₹{{totalEarning}}</span>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: ALL 18 ROOMS LIVE STATUS -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>🛏️ All 18 Rooms Live Status</span>
+          <span style="font-size:10.5px; color:#16a34a;">Edit Rate • Checkout • Slip</span>
+        </div>
+        <div class="table-scroll">
+          <table id="roomsStatusTable">
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Tariff</th>
+                <th>Status</th>
+                <th>Guest</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each rooms}}
+              <tr data-has-booking="{{#if this.checkInDate}}true{{else}}false{{/if}}">
+                <td>
+                  <strong>{{this.roomNumber}}</strong>
+                  <div style="font-size:9px; color:#64748b;">{{#if this.type}}{{this.type}}{{else}}{{this.roomType}}{{/if}}</div>
+                </td>
+                <td>
+                  <strong>₹{{this.price}}</strong>
+                  <button type="button" class="btn-edit-room" style="margin-left:3px;"
+                    onclick="openEditRoomModal('{{this.id}}', '{{this.roomNumber}}', '{{#if this.type}}{{this.type}}{{else}}{{this.roomType}}{{/if}}', '{{this.price}}')"
+                    title="Change Room No or Price">✏️ Edit</button>
+                </td>
+                <td>
+                  {{#if this.checkInDate}}
+                    <span class="status-booked">Booked</span>
+                  {{else}}
+                    <span class="status-free">Available</span>
+                  {{/if}}
+                </td>
+                <td>
+                  <div style="font-weight:600;">{{#if this.guestName}}{{this.guestName}}{{else}}-{{/if}}</div>
+                  <div style="font-size:9px; color:#64748b;">{{#if this.checkInDate}}{{this.checkInDate}} → {{this.checkOutDate}}{{/if}}</div>
+                </td>
+                <td>
+                  {{#if this.checkInDate}}
+                    <div class="action-group">
+                      <button type="button" class="btn-slip"
+                        onclick="openReceiptSlip('{{this.roomNumber}}', '{{this.guestName}}', '{{this.mobileNumber}}', '{{this.checkInDate}}', '{{this.checkOutDate}}', '{{this.price}}', false, '{{this.transactionId}}')">
+                        🧾 Receipt
+                      </button>
+                      <form action="/admin/checkout/{{this.id}}" method="POST" style="margin:0;" onsubmit="return confirm('Checkout Room {{this.roomNumber}}?');">
+                        <button type="submit" class="btn-checkout">Checkout</button>
+                      </form>
+                    </div>
+                  {{else}}
+                    <span style="color:#94a3b8; font-size:10.5px;">Vacant</span>
+                  {{/if}}
+                </td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COLUMN 3: BOOKING HISTORY -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>📊 Booking History</span>
+          <span style="font-size:10.5px; color:#64748b;">({{history.length}} Logs)</span>
+        </div>
+
+        <div class="filter-row">
+          <input type="text" id="historySearch" placeholder="🔍 Search guest/room/mobile..." oninput="handleHistorySearchInput(this.value)">
+          <form method="GET" action="/admin" style="margin:0; min-width:105px;">
+            <select name="year" id="yearFilter" data-selected="{{selectedYear}}" onchange="this.form.submit()">
+              <option value="all">All Years</option>
+              {{#each yearsList}}
+                <option value="{{this}}">{{this}}</option>
+              {{/each}}
+            </select>
+          </form>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-bottom:4px; flex-shrink:0;">
+          <button type="button" id="consolidatedSlipBtn" onclick="openConsolidatedMobileSlip()" style="width:100%; background:linear-gradient(135deg,#dc2626,#b91c1c); color:#ffffff; border:1px solid #fca5a5; padding:6px 10px; border-radius:6px; font-weight:800; font-size:11px; cursor:pointer; box-shadow:0 3px 10px rgba(220,38,38,0.28);">
+            📄 Consolidated Slip
+          </button>
+        </div>
+        <div id="historySyncStatus" class="history-sync-bar"></div>
+
+        <div class="table-scroll">
+          <table id="historyTable">
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Guest &amp; Mobile</th>
+                <th>Payment Verification</th>
+                <th>Amt</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each history}}
+              <tr data-mobile="{{#if this.mobile}}{{this.mobile}}{{else}}{{this.mobileNumber}}{{/if}}" data-booking-id="{{this.id}}">
+                <td>
+                  <strong>{{#if this.roomNumber}}{{this.roomNumber}}{{else}}-{{/if}}</strong>
+                  <div style="font-size:9.5px; color:#64748b;" title="{{this.istMonthYear}}">{{#if this.istDate}}{{this.istDate}}{{else}}{{#if this.checkIn}}{{this.checkIn}}{{else}}{{this.checkInDate}}{{/if}}{{/if}}</div>
+                </td>
+                <td>
+                  <div style="font-weight:700;">{{this.guestName}}</div>
+                  <div style="font-size:9.5px; color:#475569;">Guest: {{#if this.mobile}}{{this.mobile}}{{else}}{{this.mobileNumber}}{{/if}}</div>
+                </td>
+                <td>
+                  {{#if this.isPaid}}
+                    <span class="pay-badge-done">✅ CONFIRMED</span>
+                    <div style="font-size:9.5px; color:#b45309; font-weight:700; margin-top:1px;">Paid By: {{this.cleanTransactionId}}</div>
+                  {{else if this.isPending}}
+                    <span class="pay-badge-pending">⏳ PENDING VERIFY</span>
+                    <div style="font-size:9.5px; color:#475569; font-weight:700; margin-top:1px;">Payer: {{this.cleanTransactionId}}</div>
+                    <div style="margin-top:3px; display:flex; gap:4px;">
+                      <form action="/admin/mark-paid/{{this.id}}" method="POST" style="margin:0;">
+                        <button type="submit" class="btn-verify-paid">✔ Confirm</button>
+                      </form>
+                      <form action="/admin/mark-failed/{{this.id}}" method="POST" style="margin:0;" onsubmit="return confirm('Reject this payment?');">
+                        <button type="submit" class="btn-verify-fail">✖ Reject</button>
+                      </form>
+                    </div>
+                  {{else}}
+                    <span class="pay-badge-failed">❌ REJECTED</span>
+                    {{#if this.cleanTransactionId}}
+                      <div style="font-size:9.5px; color:#64748b; margin-top:1px;">Payer: {{this.cleanTransactionId}}</div>
+                    {{/if}}
+                  {{/if}}
+                </td>
+                <td style="color:#15803d; font-weight:700;">₹{{this.amount}}</td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn-slip"
+                      data-mobile="{{#if this.mobile}}{{this.mobile}}{{else}}{{this.mobileNumber}}{{/if}}"
+                      data-booking-id="{{this.id}}"
+                      onclick="openHistorySlotReceipt(this, '{{this.roomNumber}}', '{{this.guestName}}', '{{#if this.mobile}}{{this.mobile}}{{else}}{{this.mobileNumber}}{{/if}}', '{{#if this.checkIn}}{{this.checkIn}}{{else}}{{this.checkInDate}}{{/if}}', '{{#if this.checkOut}}{{this.checkOut}}{{else}}{{this.checkOutDate}}{{/if}}', '{{this.amount}}', true, '{{this.transactionId}}')">
+                      🧾 Receipt
+                    </button>
+                    <form action="/admin/delete-booking/{{this.id}}" method="POST" style="margin:0;" onsubmit="return confirm('Delete booking history of {{this.guestName}}?');">
+                      <button type="submit" class="btn-delete" title="Delete History">🗑️</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {{else}}
+              <tr>
+                <td colspan="5" style="text-align:center; padding:16px; color:#64748b;">No records found.</td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EDIT ROOM NUMBER & PRICE MODAL -->
+  <div class="slip-overlay" id="editRoomOverlay" onclick="if(event.target===this) closeEditRoomModal()">
+    <div class="slip-modal" style="max-width: 380px;">
+      <div class="slip-head">
+        <h3>✏️ Edit Room &amp; Tariff</h3>
+        <p>Update Room Number, Category or Per-Night Price</p>
+      </div>
+      <form id="editRoomForm" method="POST" style="padding: 16px 20px;">
+        <label>Room Number:</label>
+        <input type="text" name="roomNumber" id="editRoomNumberInput" required>
+
+        <label>Room Type (AC / Non-AC):</label>
+        <select name="type" id="editRoomTypeInput" required>
+          <option value="AC">AC</option>
+          <option value="Non-AC">Non-AC</option>
+        </select>
+
+        <label>Price Per Night (₹):</label>
+        <input type="number" name="price" id="editRoomPriceInput" min="1" required>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button type="submit" class="btn-print-slip">💾 Save Changes</button>
+          <button type="button" class="btn-close-slip" onclick="closeEditRoomModal()">✖ Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRINTABLE GUEST BOOKING SLIP & PAYMENT RECEIPT MODAL -->
+  <div class="slip-overlay" id="slipOverlay" onclick="if(event.target===this) closeReceiptSlip()">
+    <div class="slip-modal" id="slipModalBox">
+      <div class="slip-head">
+        <h3>HOTEL GALAXY PALACE</h3>
+        <p>Station Road, Sultanganj, Bhagalpur (Bihar) • +91 87097 95399</p>
+      </div>
+      <div class="slip-body">
+        <div style="text-align:center; font-weight:800; color:#0b132b; font-size:12.5px; margin-bottom:10px; text-transform:uppercase;">
+          ★ Official Room Booking &amp; Payment Receipt ★
+        </div>
+        <div class="slip-row"><span>Receipt Date:</span><span id="slipDate">-</span></div>
+        <div class="slip-row"><span>Room Number:</span><span id="slipRoom">-</span></div>
+        <div class="slip-row"><span>Guest Name:</span><span id="slipGuest">-</span></div>
+        <div class="slip-row"><span>Guest Contact Mobile:</span><span id="slipMobile">-</span></div>
+        <div class="slip-row"><span>Check-in Date:</span><span id="slipIn">-</span></div>
+        <div class="slip-row"><span>Check-out Date:</span><span id="slipOut">-</span></div>
+        <div class="slip-row"><span>Total Stay:</span><span id="slipNights">-</span></div>
+        <div class="slip-row"><span>Paid By (Payer UPI/Ref):</span><span id="slipTxnRef">-</span></div>
+        <div class="slip-row"><span>Payment Status:</span><span id="slipPayStatus">-</span></div>
+
+        <div class="slip-total-box">
+          <span>Total Amount:</span>
+          <span id="slipTotal">₹0</span>
+        </div>
+      </div>
+      <div class="slip-actions">
+        <button type="button" class="btn-print-slip" onclick="window.print()">🖨️ Print / Save PDF Receipt</button>
+        <button type="button" class="btn-close-slip" onclick="closeReceiptSlip()">✖ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminSlipCache = { mobile: '', slips: [], summary: null };
+    let adminSlipSyncTimer = null;
+    let currentGraphMode = '50yr';
+    let activeGraphYear = new Date().getFullYear();
+    let activeGraphMonth = new Date().getMonth();
+
+    const adminHistoryRows = [
+      {{#each history}}
+        {
+          amount: Number({{this.amount}} || 0),
+          isPaid: {{#if this.isPaid}}true{{else}}false{{/if}},
+          istMonth: "{{this.istMonth}}",
+          istYear: "{{this.istYear}}",
+          dateRaw: "{{#if this.istDate}}{{this.istDate}}{{else}}{{#if this.checkIn}}{{this.checkIn}}{{else}}{{this.checkInDate}}{{/if}}{{/if}}"
+        },
+      {{/each}}
+    ];
+
+    function extractTenDigitMobile(raw = '') {
+      const digits = String(raw || '').replace(/\D/g, '');
+      return digits.length >= 10 ? digits.slice(-10) : '';
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      const allRows = document.querySelectorAll('#roomsStatusTable tbody tr');
+      const total = allRows.length || 18;
+      let booked = 0;
+
+      allRows.forEach(row => {
+        if (row.getAttribute('data-has-booking') === 'true') {
+          booked++;
+        }
+      });
+
+      const avail = Math.max(0, total - booked);
+      document.getElementById('kpiTotalRooms').innerText = total;
+      document.getElementById('kpiBookedRooms').innerText = booked;
+      document.getElementById('kpiAvailRooms').innerText = avail;
+
+      const yearSel = document.getElementById('yearFilter');
+      const selectedYr = yearSel?.getAttribute('data-selected');
+      if (yearSel && selectedYr) {
+        yearSel.value = selectedYr;
+      }
+
+      initGraphFilters();
+      renderRevenueGraph();
+
+      const initialSearch = document.getElementById('historySearch')?.value || '';
+      if (extractTenDigitMobile(initialSearch).length === 10) {
+        handleHistorySearchInput(initialSearch);
+      }
+    });
+
+    function getDaysInMonthSafe(year, monthIndex) {
+      return new Date(Number(year), Number(monthIndex) + 1, 0).getDate();
+    }
+
+    function initGraphFilters() {
+      const ySel = document.getElementById('graphYearSelect');
+      const yearFilter = document.getElementById('yearFilter')?.value;
+      const now = new Date();
+      activeGraphYear = /^\d{4}$/.test(String(yearFilter || ''))
+        ? Number(yearFilter)
+        : now.getFullYear();
+
+      if (ySel) {
+        let opts = '';
+        for (let y = 2050; y >= 2001; y--) {
+          opts += `<option value="${y}" ${y === activeGraphYear ? 'selected' : ''}>${y}</option>`;
+        }
+        ySel.innerHTML = opts;
+      }
+    }
+
+    function onGraphYearChange() {
+      const ySel = document.getElementById('graphYearSelect');
+      activeGraphYear = Number(ySel?.value || new Date().getFullYear());
+      if (currentGraphMode === 'month') {
+        renderMonthPickerList();
+      }
+      renderYearPickerList();
+      renderRevenueGraph();
+    }
+
+    function renderYearPickerList() {
+      const picker = document.getElementById('yearListPicker');
+      if (!picker) return;
+
+      const paidRows = adminHistoryRows.filter(r => r.isPaid);
+      const yearTotals = new Map();
+      for (let y = 2050; y >= 2001; y--) yearTotals.set(y, 0);
+      paidRows.forEach(r => {
+        const yr = parseYearFromRow(r);
+        if (yearTotals.has(yr)) {
+          yearTotals.set(yr, yearTotals.get(yr) + Number(r.amount || 0));
+        }
+      });
+
+      picker.innerHTML = Array.from(yearTotals.entries()).map(([yr, total]) => {
+        const isSelected = yr === activeGraphYear;
+        return `
+          <button type="button" onclick="selectYearForMonths(${yr})"
+            style="padding:4px 3px; border-radius:5px; font-size:9.5px; font-weight:700; cursor:pointer; text-align:center;
+            border:1px solid ${isSelected ? '#f59e0b' : '#cbd5e1'};
+            background:${isSelected ? '#0b132b' : '#f8fafc'};
+            color:${isSelected ? '#fbbf24' : '#0f172a'};">
+            <div>${yr}</div>
+            <div style="font-size:8.5px; opacity:0.85;">₹${total}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectYearForMonths(year) {
+      activeGraphYear = Number(year);
+      const ySel = document.getElementById('graphYearSelect');
+      if (ySel) ySel.value = String(activeGraphYear);
+      currentGraphMode = 'month';
+      setGraphButtonStyles('month');
+
+      const yearPicker = document.getElementById('yearListPicker');
+      const monthPicker = document.getElementById('monthListPicker');
+      const filterRow = document.getElementById('graphFilterRow');
+      const backYears = document.getElementById('btnBackToYears');
+      const backMonths = document.getElementById('btnBackToMonths');
+
+      if (yearPicker) yearPicker.style.display = 'none';
+      if (filterRow) filterRow.style.display = 'flex';
+      if (backYears) backYears.style.display = 'inline-block';
+      if (backMonths) backMonths.style.display = 'none';
+      if (monthPicker) monthPicker.style.display = 'grid';
+
+      renderMonthPickerList();
+      renderRevenueGraph();
+    }
+
+    function showYearPickerList() {
+      currentGraphMode = '50yr';
+      setGraphButtonStyles('50yr');
+
+      const yearPicker = document.getElementById('yearListPicker');
+      const monthPicker = document.getElementById('monthListPicker');
+      const filterRow = document.getElementById('graphFilterRow');
+      if (monthPicker) monthPicker.style.display = 'none';
+      if (filterRow) filterRow.style.display = 'none';
+      if (yearPicker) yearPicker.style.display = 'grid';
+
+      renderYearPickerList();
+      renderRevenueGraph();
+    }
+
+    function showMonthPickerList() {
+      selectYearForMonths(activeGraphYear);
+    }
+
+    function selectMonthForDays(monthIndex) {
+      activeGraphMonth = Number(monthIndex);
+      currentGraphMode = 'day';
+      setGraphButtonStyles('day');
+
+      const yearPicker = document.getElementById('yearListPicker');
+      const monthPicker = document.getElementById('monthListPicker');
+      const filterRow = document.getElementById('graphFilterRow');
+      const backYears = document.getElementById('btnBackToYears');
+      const backMonths = document.getElementById('btnBackToMonths');
+
+      if (yearPicker) yearPicker.style.display = 'none';
+      if (monthPicker) monthPicker.style.display = 'none';
+      if (filterRow) filterRow.style.display = 'flex';
+      if (backYears) backYears.style.display = 'inline-block';
+      if (backMonths) backMonths.style.display = 'inline-block';
+
+      renderRevenueGraph();
+    }
+
+    function renderMonthPickerList() {
+      const picker = document.getElementById('monthListPicker');
+      if (!picker) return;
+
+      const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const paidRows = adminHistoryRows.filter(r => r.isPaid);
+
+      const monthTotals = Array(12).fill(0);
+      paidRows.forEach(r => {
+        if (parseYearFromRow(r) !== activeGraphYear) return;
+        const mIdx = parseMonthIndexFromRow(r);
+        if (mIdx >= 0) monthTotals[mIdx] += Number(r.amount || 0);
+      });
+
+      picker.innerHTML = shortMonths.map((name, idx) => {
+        const daysCount = getDaysInMonthSafe(activeGraphYear, idx);
+        const isSelected = idx === activeGraphMonth;
+        return `
+          <button type="button" onclick="selectMonthForDays(${idx})"
+            style="padding:5px 4px; border-radius:6px; font-size:9.8px; font-weight:700; cursor:pointer; text-align:center;
+            border:1px solid ${isSelected ? '#f59e0b' : '#cbd5e1'};
+            background:${isSelected ? '#0b132b' : '#f8fafc'};
+            color:${isSelected ? '#fbbf24' : '#0f172a'};">
+            <div>${name} (${daysCount}d)</div>
+            <div style="font-size:8.8px; opacity:0.85;">₹${monthTotals[idx]}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setGraphButtonStyles(mode) {
+      const btns = {
+        day: document.getElementById('btnGraphDay'),
+        month: document.getElementById('btnGraphMonth'),
+        '50yr': document.getElementById('btnGraph50Yr'),
+      };
+      Object.entries(btns).forEach(([k, el]) => {
+        if (!el) return;
+        if (k === mode) {
+          el.style.background = '#0b132b';
+          el.style.color = '#fbbf24';
+          el.style.borderColor = '#f59e0b';
+        } else {
+          el.style.background = '#e2e8f0';
+          el.style.color = '#0b132b';
+          el.style.borderColor = '#cbd5e1';
+        }
+      });
+    }
+
+    function switchGraphMode(mode) {
+      currentGraphMode = mode;
+      setGraphButtonStyles(mode);
+
+      const yearPicker = document.getElementById('yearListPicker');
+      const monthPicker = document.getElementById('monthListPicker');
+      const filterRow = document.getElementById('graphFilterRow');
+      const backYears = document.getElementById('btnBackToYears');
+      const backMonths = document.getElementById('btnBackToMonths');
+
+      if (mode === '50yr') {
+        if (filterRow) filterRow.style.display = 'none';
+        if (monthPicker) monthPicker.style.display = 'none';
+        if (yearPicker) yearPicker.style.display = 'grid';
+        renderYearPickerList();
+      } else if (mode === 'month') {
+        if (yearPicker) yearPicker.style.display = 'none';
+        if (filterRow) filterRow.style.display = 'flex';
+        if (backYears) backYears.style.display = 'inline-block';
+        if (backMonths) backMonths.style.display = 'none';
+        if (monthPicker) monthPicker.style.display = 'grid';
+        renderMonthPickerList();
+      } else {
+        if (yearPicker) yearPicker.style.display = 'none';
+        if (monthPicker) monthPicker.style.display = 'none';
+        if (filterRow) filterRow.style.display = 'flex';
+        if (backYears) backYears.style.display = 'inline-block';
+        if (backMonths) backMonths.style.display = 'inline-block';
+      }
+
+      renderRevenueGraph();
+    }
+
+    function parseDayFromRow(row) {
+      const raw = String(row.dateRaw || '').trim();
+      const dmy = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if (dmy) return Number(dmy[1]);
+      const ymd = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (ymd) return Number(ymd[3]);
+      return -1;
+    }
+
+    function parseYearFromRow(row) {
+      const yStr = String(row.istYear || '').trim();
+      if (/^\d{4}$/.test(yStr)) return Number(yStr);
+      const raw = String(row.dateRaw || '').trim();
+      const dmy = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if (dmy) return Number(dmy[3]);
+      const ymd = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (ymd) return Number(ymd[1]);
+      return -1;
+    }
+
+    function parseMonthIndexFromRow(row) {
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const idx = months.findIndex(m => m.toLowerCase() === String(row.istMonth || '').trim().toLowerCase());
+      if (idx >= 0) return idx;
+      const raw = String(row.dateRaw || '').trim();
+      const dmy = raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if (dmy) return Math.max(0, Math.min(11, Number(dmy[2]) - 1));
+      const ymd = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (ymd) return Math.max(0, Math.min(11, Number(ymd[2]) - 1));
+      return -1;
+    }
+
+    function renderRevenueGraph() {
+      const wrap = document.getElementById('revenueSvgWrap');
+      if (!wrap) return;
+
+      const paidRows = adminHistoryRows.filter(r => r.isPaid);
+      const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+      let labels = [];
+      let values = [];
+      let titlePrefix = 'Year';
+      let summaryLabel = '2001 – 2050 Trend';
+
+      if (currentGraphMode === 'day') {
+        titlePrefix = 'Date';
+        const daysInMonth = getDaysInMonthSafe(activeGraphYear, activeGraphMonth);
+        const mm = String(activeGraphMonth + 1).padStart(2, '0');
+        summaryLabel = `${shortMonths[activeGraphMonth]} ${activeGraphYear} (${daysInMonth} Dates)`;
+        labels = Array.from({ length: daysInMonth }, (_, i) => {
+          const dd = String(i + 1).padStart(2, '0');
+          return `${dd}-${mm}`;
+        });
+        values = Array(daysInMonth).fill(0);
+        paidRows.forEach(r => {
+          if (parseYearFromRow(r) !== activeGraphYear || parseMonthIndexFromRow(r) !== activeGraphMonth) return;
+          const d = parseDayFromRow(r);
+          if (d >= 1 && d <= daysInMonth) values[d - 1] += Number(r.amount || 0);
+        });
+      } else if (currentGraphMode === 'month') {
+        titlePrefix = 'Month';
+        summaryLabel = `Year ${activeGraphYear} • 12 Months`;
+        labels = shortMonths;
+        values = Array(12).fill(0);
+        paidRows.forEach(r => {
+          if (parseYearFromRow(r) !== activeGraphYear) return;
+          const mIdx = parseMonthIndexFromRow(r);
+          if (mIdx >= 0) values[mIdx] += Number(r.amount || 0);
+        });
+      } else {
+        const yearMap = new Map();
+        for (let y = 2001; y <= 2050; y++) yearMap.set(y, 0);
+        paidRows.forEach(r => {
+          const yr = parseYearFromRow(r);
+          if (yearMap.has(yr)) yearMap.set(yr, yearMap.get(yr) + Number(r.amount || 0));
+        });
+        labels = Array.from(yearMap.keys()).map(String);
+        values = Array.from(yearMap.values());
+      }
+
+      const maxVal = Math.max(...values, 1);
+      const nonZero = values.map((v, i) => ({ v, i })).filter(x => x.v > 0);
+      const peakEl = document.getElementById('graphPeakText');
+      const dipEl = document.getElementById('graphDipText');
+      const hoverLabel = document.getElementById('graphHoverLabel');
+      const hoverValue = document.getElementById('graphHoverValue');
+
+      if (nonZero.length) {
+        const peak = nonZero.reduce((a, b) => (b.v > a.v ? b : a));
+        const dip = nonZero.reduce((a, b) => (b.v < a.v ? b : a));
+        if (peakEl) peakEl.innerText = `${labels[peak.i]} • ₹${peak.v}`;
+        if (dipEl) dipEl.innerText = `${labels[dip.i]} • ₹${dip.v}`;
+      } else {
+        if (peakEl) peakEl.innerText = 'No Data';
+        if (dipEl) dipEl.innerText = 'No Data';
+      }
+
+      const w = 360, h = 172, padL = 12, padR = 12, padT = 18, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const n = values.length;
+
+      const pts = values.map((v, i) => {
+        const x = padL + (n > 1 ? (i / (n - 1)) * plotW : plotW / 2);
+        const y = padT + plotH - (v / maxVal) * plotH;
+        return { x, y, v, label: labels[i] };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+      const gridLines = [0.25, 0.5, 0.75, 1].map(frac => {
+        const gy = (padT + plotH - frac * plotH).toFixed(1);
+        return `<line x1="${padL}" y1="${gy}" x2="${w - padR}" y2="${gy}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 3" stroke-width="1"/>`;
+      }).join('');
+
+      const dotsHtml = pts.map((p, i) => {
+        const prev = i > 0 ? pts[i - 1].v : p.v;
+        const isUp = p.v > prev && p.v > 0;
+        const isDown = p.v < prev && i > 0;
+        const color = p.v === 0 ? '#94a3b8' : (isUp ? '#22c55e' : (isDown ? '#ef4444' : '#fbbf24'));
+        const r = p.v > 0 ? 3.8 : 1.7;
+        const clickHandler = currentGraphMode === '50yr'
+          ? `onclick="selectYearForMonths(${Number(p.label)})"`
+          : currentGraphMode === 'month'
+            ? `onclick="selectMonthForDays(${i})"`
+            : '';
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${color}" stroke="#0b132b" stroke-width="0.9" style="cursor:${clickHandler ? 'pointer' : 'default'};" ${clickHandler}
+          onmouseenter="document.getElementById('graphHoverLabel').innerText='${titlePrefix}: ${p.label}';document.getElementById('graphHoverValue').innerText='₹${p.v}';"><title>${titlePrefix} ${p.label}: ₹${p.v}</title></circle>`;
+      }).join('');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;overflow:visible;">
+          <defs>
+            <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.65"/>
+              <stop offset="55%" stop-color="#22c55e" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#0b132b" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#fbbf24" stroke-width="1.2"/>
+          <path d="${areaPath}" fill="url(#revAreaGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linejoin="round"/>
+          ${dotsHtml}
+          <text x="${padL}" y="${h - 6}" font-size="9.5" font-weight="700" fill="#fef08a">${labels[0]}</text>
+          <text x="${(w / 2).toFixed(0)}" y="${h - 6}" font-size="9.5" font-weight="700" fill="#fef08a" text-anchor="middle">${labels[Math.floor(n / 2)]}</text>
+          <text x="${w - padR}" y="${h - 6}" font-size="9.5" font-weight="700" fill="#fef08a" text-anchor="end">${labels[n - 1]}</text>
+        </svg>
+      `;
+
+      if (hoverLabel && hoverValue) {
+        hoverLabel.innerText = summaryLabel;
+        hoverValue.innerText = `Confirmed: ₹${values.reduce((a, b) => a + b, 0)}`;
+      }
+    }
+
+    function openEditRoomModal(id, roomNumber, type, price) {
+      document.getElementById('editRoomForm').action = `/admin/update-room/${id}`;
+      document.getElementById('editRoomNumberInput').value = roomNumber;
+      document.getElementById('editRoomTypeInput').value = type || 'AC';
+      document.getElementById('editRoomPriceInput').value = price;
+      document.getElementById('editRoomOverlay').style.display = 'flex';
+    }
+
+    function closeEditRoomModal() {
+      document.getElementById('editRoomOverlay').style.display = 'none';
+    }
+
+    function openReceiptSlip(roomNo, guest, mobile, checkIn, checkOut, amountOrTariff, isAlreadyTotal, txnId) {
+      document.getElementById('slipDate').innerText = new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+      document.getElementById('slipRoom').innerText = roomNo ? 'Room ' + roomNo : '-';
+      document.getElementById('slipGuest').innerText = guest || '-';
+      document.getElementById('slipMobile').innerText = mobile || 'Not Provided';
+      document.getElementById('slipIn').innerText = checkIn || '-';
+      document.getElementById('slipOut').innerText = checkOut || '-';
+
+      let nights = 1;
+      if (checkIn && checkOut) {
+        const d1 = new Date(`${String(checkIn).slice(0, 10)}T00:00:00+05:30`);
+        const d2 = new Date(`${String(checkOut).slice(0, 10)}T00:00:00+05:30`);
+        const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        if (diff > 0) nights = diff;
+      }
+
+      const numVal = Number(amountOrTariff) || 0;
+      const finalTotal = isAlreadyTotal ? numVal : (numVal * nights);
+
+      const cleanTxn = String(txnId || '').trim();
+      const isPending = cleanTxn.startsWith('PENDING:');
+      const isFailed = cleanTxn === '' || cleanTxn === 'null' || cleanTxn === 'undefined' || cleanTxn === 'FAILED' || cleanTxn.startsWith('FAILED:');
+      const displayTxn = cleanTxn.replace(/^(PENDING:|FAILED:)/, '');
+      const isPaid = !isPending && !isFailed;
+
+      const payerTag = (displayTxn && displayTxn !== 'FAILED')
+        ? displayTxn + (mobile && displayTxn !== String(mobile).trim() ? ' (Alternate Payer)' : '')
+        : 'Not Received';
+      document.getElementById('slipTxnRef').innerText = payerTag;
+
+      const statusEl = document.getElementById('slipPayStatus');
+      if (isPaid) {
+        statusEl.innerHTML = '<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:10px;">✅ CONFIRMED</span>';
+      } else if (isPending) {
+        statusEl.innerHTML = '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:10px;">⏳ PENDING VERIFICATION</span>';
+      } else {
+        statusEl.innerHTML = '<span style="background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:10px;">❌ REJECTED</span>';
+      }
+
+      document.getElementById('slipNights').innerText = nights + ' Night(s)';
+      document.getElementById('slipTotal').innerText = '₹' + finalTotal;
+      document.getElementById('slipOverlay').style.display = 'flex';
+    }
+
+    function closeReceiptSlip() {
+      document.getElementById('slipOverlay').style.display = 'none';
+    }
+
+    function openConsolidatedMobileSlip() {
+      const searchVal = document.getElementById('historySearch')?.value || '';
+      const mobile = extractTenDigitMobile(searchVal) || adminSlipCache.mobile;
+
+      if (!mobile) {
+        alert('Search box mein 10-digit mobile number daalein.');
+        document.getElementById('historySearch')?.focus();
+        return;
+      }
+
+      window.open(
+        `/admin/mobile-slip?mobile=${encodeURIComponent(mobile)}&allSlips=true`,
+        '_blank',
+      );
+    }
+
+    async function openHistorySlotReceipt(btnEl, roomNo, guest, mobileRaw, checkIn, checkOut, amountOrTariff, isAlreadyTotal, txnId) {
+      const bookingId = Number(btnEl?.getAttribute('data-booking-id') || 0);
+      const mobile =
+        extractTenDigitMobile(mobileRaw || btnEl?.getAttribute('data-mobile') || '') ||
+        extractTenDigitMobile(document.getElementById('historySearch')?.value || '');
+
+      if (!mobile) {
+        openReceiptSlip(roomNo, guest, mobileRaw, checkIn, checkOut, amountOrTariff, isAlreadyTotal, txnId);
+        return;
+      }
+
+      let slips = adminSlipCache.mobile === mobile ? adminSlipCache.slips : [];
+      if (!slips.length) {
+        try {
+          const res = await fetch(`/admin/mobile-slip?mobile=${encodeURIComponent(mobile)}&format=json`);
+          if (res.ok) {
+            const data = await res.json();
+            slips = Array.isArray(data?.slips) ? data.slips : [];
+            adminSlipCache = { mobile, slips, summary: data?.summary || null };
+          }
+        } catch {
+          slips = [];
+        }
+      }
+
+      const matchedSlip = slips.find((s) =>
+        (s.rows || []).some((r) => Number(r.id) === bookingId),
+      );
+
+      if (matchedSlip?.slipKey) {
+        window.open(
+          `/admin/mobile-slip?mobile=${encodeURIComponent(mobile)}&slipKey=${encodeURIComponent(matchedSlip.slipKey)}`,
+          '_blank',
+        );
+        return;
+      }
+
+      openReceiptSlip(roomNo, guest, mobile, checkIn, checkOut, amountOrTariff, isAlreadyTotal, txnId);
+    }
+
+    function filterHistoryTable() {
+      const input = (document.getElementById('historySearch')?.value || '').toLowerCase();
+      const rows = document.querySelectorAll('#historyTable tbody tr');
+      rows.forEach(row => {
+        if (row.querySelector('td[colspan]')) return;
+        row.style.display = row.innerText.toLowerCase().includes(input) ? '' : 'none';
+      });
+    }
+
+    function handleHistorySearchInput(rawVal) {
+      filterHistoryTable();
+      const mobile = extractTenDigitMobile(rawVal);
+      const statusEl = document.getElementById('historySyncStatus');
+      clearTimeout(adminSlipSyncTimer);
+
+      if (mobile.length === 10) {
+        if (statusEl) statusEl.innerText = `⏳ Syncing slip data for ${mobile}...`;
+        adminSlipSyncTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/admin/mobile-slip?mobile=${encodeURIComponent(mobile)}&format=json`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data?.ok) {
+              adminSlipCache = {
+                mobile,
+                slips: Array.isArray(data.slips) ? data.slips : [],
+                summary: data.summary || null,
+              };
+              if (statusEl) {
+                const slipCount = adminSlipCache.slips.length;
+                const payable = Number(data.summary?.totalPayable || 0);
+                statusEl.innerText = `✅ ${mobile}: ${slipCount} Time Slip(s) • Payable ₹${payable}`;
+              }
+            }
+          } catch {
+            if (statusEl) statusEl.innerText = '';
+          }
+        }, 200);
+      } else {
+        adminSlipCache = { mobile: '', slips: [], summary: null };
+        if (statusEl) statusEl.innerText = '';
+      }
+    }
+  </script>
+</body>
+</html>
