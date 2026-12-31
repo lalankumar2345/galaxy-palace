@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Slip • Hotel Galaxy Palace, Sultanganj</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @page { size: A4 portrait; margin: 8mm; }
+
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      background: #0b132b;
+      padding: 16px;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .slip-card {
+      width: 100%;
+      max-width: 210mm;
+      background: #ffffff;
+      border: 2px solid #0b132b;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      align-self: flex-start;
+    }
+
+    .slip-header {
+      background: linear-gradient(90deg, #0b132b 0%, #1e3a8a 100%);
+      color: #fbbf24;
+      padding: 16px 20px;
+      text-align: center;
+      border-bottom: 3px solid #f59e0b;
+    }
+
+    .slip-header h1 {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 0.7px;
+      margin-bottom: 3px;
+    }
+
+    .slip-header p { font-size: 11px; color: #e2e8f0; }
+
+    .slip-badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: #fbbf24;
+      color: #0b132b;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .slip-body {
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slip-watermark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      place-items: center;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    .slip-watermark span {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: rgba(11, 19, 43, 0.055);
+      transform: rotate(-28deg);
+      white-space: nowrap;
+    }
+
+    .slip-content { position: relative; z-index: 1; }
+
+    .slot-bar, .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+
+    .slot-bar { background: #eff6ff; border: 1px solid #bfdbfe; }
+    .slot-chip {
+      text-decoration: none;
+      background: #fff;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .summary-strip {
+      justify-content: space-between;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      border: 1px solid #94a3b8;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 11.5px;
+    }
+
+    .form-field {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dotted #64748b;
+      padding-bottom: 3px;
+    }
+    .form-field strong { color: #0b132b; font-weight: 700; }
+    .form-field span { color: #1e293b; font-weight: 600; text-align: right; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid #0b132b;
+      background: #fff;
+    }
+
+    table { width: 100%; min-width: 500px; border-collapse: collapse; font-size: 11.5px; }
+    th {
+      background: #0b132b;
+      color: #fbbf24;
+      padding: 7px 9px;
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+    th:nth-child(4), th:nth-child(5), td:nth-child(4), td:nth-child(5) { text-align: right; }
+    td { padding: 7px 9px; border-top: 1px solid #cbd5e1; }
+    tr.row-rejected td { background: #fef2f2; color: #991b1b; }
+    td.strike { text-decoration: line-through; color: #94a3b8; }
+
+    .active-tag { color: #15803d; font-weight: 700; }
+    .rejected-tag { color: #dc2626; font-weight: 800; }
+
+    .total-box {
+      margin-top: 12px;
+      border: 1.5px solid #0b132b;
+      background: #fef3c7;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0b132b;
+    }
+    .total-amount { color: #15803d; font-size: 18px; }
+
+    .note {
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .sign-row {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 11px;
+    }
+    .sign-box {
+      flex: 1;
+      border-top: 1px dotted #0f172a;
+      padding-top: 4px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .actions {
+      padding: 11px 20px 15px;
+      background: #f8fafc;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn-print {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-back {
+      background: #0b132b;
+      color: #fbbf24;
+      text-decoration: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .sign-row { flex-direction: column; gap: 16px; }
+      .actions { flex-direction: column; }
+    }
+
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      .slip-card { border: 1.5px solid #0b132b !important; }
+      .slot-bar, .summary-strip, .actions { display: none !important; }
+      .table-wrap { overflow: visible !important; }
+      table { min-width: 0 !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="slip-card">
+    <div class="slip-header">
+      <h1>{{#if hotelName}}{{hotelName}}{{else}}HOTEL GALAXY PALACE{{/if}}</h1>
+      <p>{{#if hotelAddress}}{{hotelAddress}}{{else}}Station Road, Sultanganj, Bhagalpur (Bihar){{/if}} • 24×7 Helpdesk: +91 87097 95399</p>
+      <div class="slip-badge">Official Hotel Booking Form &amp; Receipt</div>
+    </div>
+
+    <div class="slip-body">
+      <div class="slip-watermark" aria-hidden="true">
+        <span>GALAXY PALACE</span>
+        <span>GALAXY PALACE</span>
+        <span>GALAXY PALACE</span>
+        <span>GALAXY PALACE</span>
+      </div>
+
+      <div class="slip-content">
+        {{#if slips}}
+          <div class="slot-bar">
+            <strong>Time Slips:</strong>
+            {{#each slips}}
+              <a class="slot-chip" href="?mobile={{../booking.mobile}}&slipKey={{this.slipKey}}">
+                {{this.bookedAtIst}} ({{this.roomsCount}} Rm • ₹{{this.slipTotal}})
+              </a>
+            {{/each}}
+          </div>
+        {{/if}}
+
+        {{#if summary}}
+          <div class="summary-strip">
+            <span>Confirmed: ₹{{summary.confirmedTotal}}</span>
+            <span>Pending: ₹{{summary.pendingTotal}}</span>
+            <span>Active Rooms: {{summary.activeRoomsCount}} / {{summary.totalRoomsBooked}}</span>
+          </div>
+        {{/if}}
+
+        <div class="form-grid">
+          <div class="form-field"><strong>Booking ID:</strong><span>#{{booking.id}}</span></div>
+          <div class="form-field"><strong>Group Ref:</strong><span>{{#if booking.bookingGroupId}}{{booking.bookingGroupId}}{{else}}-{{/if}}</span></div>
+          <div class="form-field"><strong>Guest Name:</strong><span>{{booking.guestName}}</span></div>
+          <div class="form-field"><strong>Mobile No.:</strong><span>{{booking.mobile}}</span></div>
+          <div class="form-field"><strong>Check-In Date:</strong><span>{{booking.checkIn}}</span></div>
+          <div class="form-field"><strong>Check-Out Date:</strong><span>{{booking.checkOut}}</span></div>
+          <div class="form-field"><strong>Purpose:</strong><span>{{booking.purpose}}</span></div>
+          <div class="form-field"><strong>Stay Nights:</strong><span>{{#if nights}}{{nights}} Night(s){{else}}1 Night(s){{/if}}</span></div>
+          <div class="form-field" style="grid-column: 1 / -1;"><strong>Payment Mode / Txn Ref:</strong><span>{{booking.paymentMethod}} • {{#if booking.transactionId}}{{booking.transactionId}}{{else}}-{{/if}}</span></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Room No</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Listed Amount</th>
+                <th>Slip Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each rooms}}
+                <tr class="{{#if this.isRejected}}row-rejected{{/if}}">
+                  <td><strong>Room {{this.roomNumber}}</strong></td>
+                  <td>{{this.roomType}}</td>
+                  <td><span class="{{#if this.isRejected}}rejected-tag{{else}}active-tag{{/if}}">{{this.status}}</span></td>
+                  <td class="{{#if this.isRejected}}strike{{/if}}">₹{{this.listedAmount}}</td>
+                  <td><span class="{{#if this.isRejected}}rejected-tag{{/if}}">₹{{this.effectiveAmount}}</span></td>
+                </tr>
+              {{else}}
+                <tr>
+                  <td colspan="5" style="text-align:center; color:#64748b;">No rooms found in this booking group.</td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="total-box">
+          <span>Final Payable Total:</span>
+          <span class="total-amount">₹{{totalAmount}}</span>
+        </div>
+
+        <p class="note">
+          <strong>Note:</strong> Rejected or cancelled rooms are listed for record with ₹0 slip amount; only active rooms are included in the final payable total. Please carry a valid Govt. Photo ID at check-in.
+        </p>
+
+        <div class="sign-row">
+          <div class="sign-box">Guest Signature</div>
+          <div class="sign-box">Authorized Signatory • Hotel Galaxy Palace</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-print" onclick="window.print()">🖨️ Print / Save PDF Slip</button>
+      <a href="{{#if backUrl}}{{backUrl}}{{else}}/admin{{/if}}" class="btn-back">← Back</a>
+    </div>
+  </div>
+</body>
+</html>
