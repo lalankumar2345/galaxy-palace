@@ -76,7 +76,7 @@
       gap: 8px;
     }
 
-    /* Website Price Toggle Pill in Navbar */
+    /* Website Price Mode Toggle Pill in Navbar */
     .price-toggle-pill {
       background: rgba(255, 255, 255, 0.12);
       border: 1.5px solid #fbbf24;
@@ -90,12 +90,18 @@
       gap: 6px;
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
+    }
+    .price-toggle-pill.is-locked {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: #fca5a5;
+      color: #fecaca;
     }
     .price-toggle-pill input[type="checkbox"] {
       width: 14px;
       height: 14px;
       margin: 0;
-      accent-color: #22c55e;
+      accent-color: #ef4444;
       cursor: pointer;
     }
 
@@ -107,6 +113,7 @@
       font-weight: 700;
       font-size: 11.5px;
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
     .btn-site { background: #2563eb; border: 1px solid #93c5fd; }
@@ -417,6 +424,17 @@
       display: inline-block;
     }
 
+    .mode-pill-mini {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 8.5px;
+      font-weight: 800;
+    }
+    .mode-pill-locked { background: #fee2e2; color: #991b1b; }
+    .mode-pill-manual { background: #e0f2fe; color: #075985; }
+
     .btn-verify-paid {
       background: #16a34a;
       color: #ffffff;
@@ -634,10 +652,11 @@
       {{/if}}
     </div>
     <div class="nav-actions">
-      <form action="/admin/toggle-price" method="POST" style="margin:0;">
-        <label class="price-toggle-pill" title="Checked: Show Room Prices on Website | Unchecked: Hide Prices & Enable Manual Price Input">
-          <input type="checkbox" name="showPrice" onchange="this.form.submit()" {{#if showPrice}}checked{{/if}}>
-          <span>{{#if showPrice}}💰 Website Price: ON{{else}}🙈 Website Price: HIDDEN (Manual){{/if}}</span>
+      <form id="priceModeForm" action="/admin/toggle-price" method="POST" style="margin:0;">
+        <input type="hidden" name="priceMode" id="priceModeHidden" value="{{#if priceLocked}}LOCKED{{else}}MANUAL{{/if}}">
+        <label class="price-toggle-pill {{#if priceLocked}}is-locked{{/if}}" title="Checked: Lock manual price on booking form (use fixed room rates) | Unchecked: Allow manual/negotiated room-wise price split">
+          <input type="checkbox" id="priceLockCheckbox" onchange="submitPriceModeToggle(this)" {{#if priceLocked}}checked{{/if}}>
+          <span>{{#if priceLocked}}🔒 Price Mode: LOCKED{{else}}✏️ Price Mode: MANUAL{{/if}}</span>
         </label>
       </form>
 
@@ -683,7 +702,7 @@
     <!-- 3-Column Single-Screen Layout -->
     <div class="main-3col">
 
-      <!-- COLUMN 1: REVENUE GRAPH (YEAR -> 12 MONTHS -> FULL MONTH DATES) -->
+      <!-- COLUMN 1: REVENUE GRAPH -->
       <div class="panel-box">
         <div class="panel-title">
           <span>📈 Revenue Graph</span>
@@ -828,6 +847,9 @@
                 <td>
                   <strong>{{#if this.roomNumber}}{{this.roomNumber}}{{else}}-{{/if}}</strong>
                   <div style="font-size:9.5px; color:#64748b;" title="{{this.istMonthYear}}">{{#if this.istDate}}{{this.istDate}}{{else}}{{#if this.checkIn}}{{this.checkIn}}{{else}}{{this.checkInDate}}{{/if}}{{/if}}</div>
+                  {{#if this.priceMode}}
+                    <span class="mode-pill-mini {{#if (eq this.priceMode 'LOCKED')}}mode-pill-locked{{else}}mode-pill-manual{{/if}}">{{this.priceMode}}</span>
+                  {{/if}}
                 </td>
                 <td>
                   <div style="font-weight:700;">{{this.guestName}}</div>
@@ -950,6 +972,17 @@
     let currentGraphMode = '50yr';
     let activeGraphYear = new Date().getFullYear();
     let activeGraphMonth = new Date().getMonth();
+
+    function submitPriceModeToggle(checkboxEl) {
+      const hiddenEl = document.getElementById('priceModeHidden');
+      const formEl = document.getElementById('priceModeForm');
+      if (hiddenEl) {
+        hiddenEl.value = checkboxEl.checked ? 'LOCKED' : 'MANUAL';
+      }
+      if (formEl) {
+        formEl.submit();
+      }
+    }
 
     const adminHistoryRows = [
       {{#each history}}
