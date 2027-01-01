@@ -365,6 +365,7 @@
 
     .form-group-lux.room-box { border-left: 4px solid #2563eb; }
     .form-group-lux.manual-price-box { border-left: 4px solid #dc2626; background: #fef2f2; }
+    .form-group-lux.manual-price-box.is-locked { border-left-color: #334155; background: #f1f5f9; }
     .form-group-lux.name-box { border-left: 4px solid #d97706; }
     .form-group-lux.phone-box { border-left: 4px solid #059669; }
     .form-group-lux.checkin-box { border-left: 4px solid #7c3aed; }
@@ -436,6 +437,20 @@
       outline: none;
       border-color: #f59e0b;
       background-color: #ffffff;
+    }
+
+    .lux-input:disabled,
+    .lux-input[readonly] {
+      background-color: #e2e8f0;
+      color: #334155;
+      cursor: not-allowed;
+    }
+
+    .price-mode-note {
+      font-size: 9.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #b91c1c;
     }
 
     .date-row-grid {
@@ -1257,7 +1272,8 @@
       </div>
 
       <form id="bookingForm" action="/book" method="POST" onsubmit="handleBookingSubmit(event)" class="booking-grid-container">
-        
+        <input type="hidden" id="roomPricesJsonHidden" name="roomPrices" value="{}">
+
         <!-- STEP 1: GUEST & STAY DETAILS -->
         <div class="luxury-card" id="step1Card">
           <div>
@@ -1298,12 +1314,24 @@
               <input type="hidden" id="selectedRoomNumbersHidden" name="selectedRoomNumbers" value="">
             </div>
 
-            {{#unless showPrice}}
-            <div class="form-group-lux manual-price-box" id="manualPriceGroup">
-              <label for="manualPriceInput" style="color: #b91c1c;">💰 Enter Agreed / Manual Price Per Night (₹ Total for Selected Room(s)):</label>
-              <input type="number" id="manualPriceInput" name="manualPrice" class="lux-input" min="1" placeholder="Enter per-night amount in ₹ (e.g. 1500)" oninput="resetPaymentStep()" required>
+            <div class="form-group-lux manual-price-box {{#if priceLocked}}is-locked{{/if}}" id="manualPriceGroup">
+              <label for="manualPriceInput" style="color: #b91c1c;">
+                💰 Agreed / Manual Price Per Night (₹ Total for Selected Room(s)):
+              </label>
+              <input
+                type="number"
+                id="manualPriceInput"
+                name="manualPrice"
+                class="lux-input"
+                min="1"
+                placeholder="Enter per-night amount in ₹ (e.g. 1500)"
+                oninput="updateSelectedRoomsUI(); resetPaymentStep();"
+                {{#if priceLocked}}disabled readonly{{/if}}
+              >
+              <div id="priceModeStatusNote" class="price-mode-note">
+                {{#if priceLocked}}🔒 Locked by Admin (Fixed Room Tariff Active){{else}}✏️ Manual / Negotiated Mode Active (Auto-splits across rooms){{/if}}
+              </div>
             </div>
-            {{/unless}}
 
             <div class="date-row-grid">
               <div class="form-group-lux name-box">
@@ -1648,7 +1676,7 @@
         <div class="occ-topbar">
           <div class="occ-month-controls">
             <button type="button" class="occ-month-btn" onclick="changeOccMonth(-1)">◀ Prev</button>
-            <div class="occ-month-title" id="occMonthLabel">December 2026</div>
+            <div class="occ-month-title" id="occMonthLabel">January 2027</div>
             <button type="button" class="occ-month-btn" onclick="changeOccMonth(1)">Next ▶</button>
           </div>
           <div class="occ-legend">
@@ -2052,12 +2080,13 @@
   <!-- ==================== AI HELP CENTER WIDGET END ==================== -->
 
   <footer>
-    <p>&copy; 2026 <strong>Hotel Galaxy Palace &amp; Rest House</strong>, Station Road, Sultanganj. All Rights Reserved.</p>
+    <p>&copy; 2027 <strong>Hotel Galaxy Palace &amp; Rest House</strong>, Station Road, Sultanganj. All Rights Reserved.</p>
   </footer>
 
-  <!-- Main Page, Multi-Room, Manual Price, QR Step Lock, Auto-Receipt, Public Self-Service & Calendar Scripts -->
+  <!-- Main Page, Multi-Room, Manual Price, Lock Sync, QR Step Lock, Auto-Receipt, Public Self-Service & Calendar Scripts -->
   <script>
-    const isPriceVisible = {{#if showPrice}}true{{else}}false{{/if}};
+    let isPriceVisible = {{#if showPrice}}true{{else}}false{{/if}};
+    let isPriceLocked = {{#if priceLocked}}true{{else}}false{{/if}};
     let isStep1Verified = false;
     let isReceiptDownloaded = false;
     let cachedAvailableRooms = [];
@@ -2104,6 +2133,7 @@
       document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
       if (navElement) navElement.classList.add('active');
       closeMobileMenu();
+      if (sectionId === 'booking-status') syncCatalogPriceLock();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2118,25 +2148,113 @@
       return Array.from(document.querySelectorAll('.room-checkbox:checked'));
     }
 
+    function splitAmountAcrossRooms(total, count) {
+      if (count <= 0) return [];
+      const safeTotal = Math.max(0, Math.round(Number(total) || 0));
+      const base = Math.floor(safeTotal / count);
+      let rem = safeTotal - base * count;
+      return Array.from({ length: count }, () => {
+        const extra = rem > 0 ? 1 : 0;
+        if (rem > 0) rem -= 1;
+        return base + extra;
+      });
+    }
+
+    function applyPriceLockUI() {
+      const groupEl = document.getElementById('manualPriceGroup');
+      const inputEl = document.getElementById('manualPriceInput');
+      const noteEl = document.getElementById('priceModeStatusNote');
+      const checked = getCheckedRoomBoxes();
+
+      if (groupEl) groupEl.classList.toggle('is-locked', isPriceLocked);
+
+      if (inputEl) {
+        inputEl.disabled = isPriceLocked;
+        inputEl.readOnly = isPriceLocked;
+        inputEl.required = !isPriceLocked;
+        if (isPriceLocked) {
+          const catalogTotal = checked.reduce((s, cb) => s + Number(cb.getAttribute('data-price') || 0), 0);
+          inputEl.value = catalogTotal > 0 ? String(catalogTotal) : '';
+        }
+      }
+
+      if (noteEl) {
+        noteEl.textContent = isPriceLocked
+          ? '🔒 Locked by Admin (Fixed Room Tariff Active)'
+          : '✏️ Manual / Negotiated Mode Active (Auto-splits across rooms)';
+        noteEl.style.color = isPriceLocked ? '#334155' : '#b91c1c';
+      }
+    }
+
+    function buildRoomPricesMap(checkedBoxes) {
+      const map = {};
+      if (!checkedBoxes.length) return map;
+
+      if (isPriceLocked) {
+        for (const cb of checkedBoxes) {
+          map[String(cb.value)] = Number(cb.getAttribute('data-price') || 0);
+        }
+        return map;
+      }
+
+      const manualTotal = Number(document.getElementById('manualPriceInput')?.value || 0);
+      const splits = splitAmountAcrossRooms(manualTotal, checkedBoxes.length);
+      checkedBoxes.forEach((cb, idx) => {
+        map[String(cb.value)] = splits[idx] || 0;
+      });
+      return map;
+    }
+
     function updateSelectedRoomsUI() {
       const checked = getCheckedRoomBoxes();
       const countEl = document.getElementById('selectedRoomsCountText');
       const namesEl = document.getElementById('selectedRoomsNamesText');
       const hiddenNumbers = document.getElementById('selectedRoomNumbersHidden');
+      const hiddenMap = document.getElementById('roomPricesJsonHidden');
+
+      const priceMap = buildRoomPricesMap(checked);
+      if (hiddenMap) hiddenMap.value = JSON.stringify(priceMap);
 
       if (checked.length === 0) {
         if (countEl) countEl.innerText = '0 Room(s)';
         if (namesEl) namesEl.innerText = 'None';
         if (hiddenNumbers) hiddenNumbers.value = '';
+        applyPriceLockUI();
         return;
       }
 
-      const roomLabels = checked.map(cb => `Room ${cb.getAttribute('data-room')} (${cb.getAttribute('data-type')})`);
-      const rawNumbers = checked.map(cb => cb.getAttribute('data-room'));
+      const roomLabels = checked.map(cb => {
+        const num = cb.getAttribute('data-room');
+        const type = cb.getAttribute('data-type');
+        const rate = priceMap[String(cb.value)] ?? Number(cb.getAttribute('data-price') || 0);
+        return isPriceVisible || isPriceLocked
+          ? `Room ${num} (${type} - ₹${rate}/nt)`
+          : `Room ${num} (${type})`;
+      });
 
       if (countEl) countEl.innerText = `${checked.length} Room(s)`;
       if (namesEl) namesEl.innerText = roomLabels.join(', ');
-      if (hiddenNumbers) hiddenNumbers.value = rawNumbers.join(', ');
+      if (hiddenNumbers) hiddenNumbers.value = checked.map(cb => cb.getAttribute('data-room')).join(', ');
+      applyPriceLockUI();
+    }
+
+    async function syncCatalogPriceLock() {
+      try {
+        const res = await fetch('/api/rooms-catalog');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.priceLocked === 'boolean') isPriceLocked = data.priceLocked;
+        if (typeof data.showPrice === 'boolean') isPriceVisible = data.showPrice;
+        if (Array.isArray(data.rooms)) {
+          data.rooms.forEach(rm => {
+            const cb = document.querySelector(`.room-checkbox[value="${rm.id}"]`);
+            if (cb && Number(rm.price) > 0) cb.setAttribute('data-price', String(rm.price));
+          });
+        }
+        updateSelectedRoomsUI();
+      } catch {
+        applyPriceLockUI();
+      }
     }
 
     function openNativePicker(hiddenDateId) {
@@ -2232,16 +2350,12 @@
     }
 
     function calculateBookingAmount(checkedBoxes, nights) {
-      let perNightTotal = 0;
-      if (isPriceVisible) {
-        perNightTotal = checkedBoxes.reduce((sum, cb) => sum + Number(cb.getAttribute('data-price') || 0), 0);
-      } else {
-        const manualEl = document.getElementById('manualPriceInput');
-        perNightTotal = manualEl ? Number(manualEl.value || 0) : 0;
-      }
+      const priceMap = buildRoomPricesMap(checkedBoxes);
+      const perNightTotal = checkedBoxes.reduce((sum, cb) => sum + Number(priceMap[String(cb.value)] || 0), 0);
       return {
         perNightTotal,
-        totalAmount: perNightTotal * nights
+        totalAmount: perNightTotal * nights,
+        priceMap
       };
     }
 
@@ -2259,7 +2373,7 @@
         if (r.status === 'Rejected' || r.status === 'Cancelled') {
           return `Room ${r.roomNumber} (${r.roomType}) - ${r.status.toUpperCase()} (₹0)`;
         }
-        return isPriceVisible
+        return (isPriceVisible || isPriceLocked)
           ? `Room ${r.roomNumber} (${r.roomType} - ₹${rate}/night)`
           : `Room ${r.roomNumber} (${r.roomType})`;
       });
@@ -2285,7 +2399,7 @@
         roomsText: lines.join(', '),
         activePerNight,
         updatedTotal,
-        summaryText: `₹${updatedTotal} (₹${activePerNight}/night × ${safeNights} Night${safeNights > 1 ? 's' : ''}${!isPriceVisible ? ' • Manual Tariff' : ''})`,
+        summaryText: `₹${updatedTotal} (₹${activePerNight}/night × ${safeNights} Night${safeNights > 1 ? 's' : ''} • ${isPriceLocked ? 'LOCKED Tariff' : 'Manual Tariff'})`,
         tableRowsHtml
       };
     }
@@ -2302,7 +2416,7 @@
         alert('Please select at least one room first.');
         return;
       }
-      if (!isPriceVisible) {
+      if (!isPriceLocked) {
         const manualEl = document.getElementById('manualPriceInput');
         const manualVal = manualEl ? Number(manualEl.value || 0) : 0;
         if (!manualVal || manualVal <= 0) {
@@ -2330,6 +2444,7 @@
         return;
       }
 
+      updateSelectedRoomsUI();
       const nights = Math.max(1, Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)));
       const { totalAmount } = calculateBookingAmount(checkedBoxes, nights);
 
@@ -2368,6 +2483,7 @@
         return false;
       }
 
+      updateSelectedRoomsUI();
       const checkedBoxes = getCheckedRoomBoxes();
       const guestName = document.getElementById('guestName').value.trim();
       const guestMobile = document.getElementById('guestPhone').value.trim();
@@ -2375,25 +2491,16 @@
       const checkOut = document.getElementById('bookCheckOut').value;
       const purpose = document.getElementById('bookingPurpose').value || 'Normal Stay';
       const nights = Math.max(1, Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)));
+      const priceMap = buildRoomPricesMap(checkedBoxes);
 
-      const manualPerNight = !isPriceVisible
-        ? Number((document.getElementById('manualPriceInput') || {}).value || 0)
-        : 0;
-      const manualShare = checkedBoxes.length > 0 ? Math.round(manualPerNight / checkedBoxes.length) : manualPerNight;
-
-      const slipRoomsInput = checkedBoxes.map((cb, idx) => {
-        const listedRate = isPriceVisible
-          ? Number(cb.getAttribute('data-price') || 0)
-          : (idx === checkedBoxes.length - 1
-              ? manualPerNight - manualShare * (checkedBoxes.length - 1)
-              : manualShare);
-
+      const slipRoomsInput = checkedBoxes.map((cb) => {
+        const rate = Number(priceMap[String(cb.value)] || 0);
         return {
           roomNumber: cb.getAttribute('data-room'),
           roomType: cb.getAttribute('data-type'),
           status: 'Pending Verify',
-          listedPerNight: listedRate,
-          price: listedRate
+          listedPerNight: rate,
+          price: rate
         };
       });
 
@@ -2558,7 +2665,7 @@
                 <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:8px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;">
                     <div>
-                      <b>Room ${escHtml(r.roomNumber)}</b> (${escHtml(r.roomType || '')}) • Amount: <b>₹${r.isRejected ? 0 : Number(r.effectiveAmount ?? r.slipAmount ?? r.amount ?? 0)}</b>
+                      <b>Room ${escHtml(r.roomNumber)}</b> (${escHtml(r.roomType || '')}) • ₹${r.perNight || 0}/nt • Amount: <b>₹${r.isRejected ? 0 : Number(r.effectiveAmount ?? r.slipAmount ?? r.amount ?? 0)}</b>
                     </div>
                     <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${r.isRejected ? '#fef2f2' : '#dcfce7'};color:${r.isRejected ? '#b91c1c' : '#15803d'};">
                       ${escHtml(r.status)}
@@ -2835,6 +2942,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', function() {
+      updateSelectedRoomsUI();
+      syncCatalogPriceLock();
       renderOccupancyCalendar();
 
       const navLinks = document.querySelectorAll('nav a');
