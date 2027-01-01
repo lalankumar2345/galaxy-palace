@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
+import crypto from 'crypto';
 import { AppService } from './app.service';
 
 type PriceMode = 'LOCKED' | 'MANUAL';
@@ -67,6 +68,119 @@ export class AppController {
     return String(raw || '').replace(/\D/g, '').slice(-10);
   }
 
+  private getQuickConfirmSecret(): string {
+    return (
+      process.env.QUICK_CONFIRM_SECRET ||
+      process.env.ADMIN_SECRET ||
+      'galaxy-palace-quick-confirm-secret'
+    );
+  }
+
+  private signQuickConfirmToken(bookingId: number | string): string {
+    return crypto
+      .createHmac('sha256', this.getQuickConfirmSecret())
+      .update(String(bookingId))
+      .digest('hex');
+  }
+
+  private verifyQuickConfirmToken(
+    bookingId: number | string,
+    token?: string,
+  ): boolean {
+    if (!token) return false;
+    const expected = this.signQuickConfirmToken(bookingId);
+    const a = Buffer.from(String(token));
+    const b = Buffer.from(expected);
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
+
+  private getBaseUrl(req?: Request): string {
+    if (process.env.PUBLIC_BASE_URL) {
+      return process.env.PUBLIC_BASE_URL.replace(/\/+$/, '');
+    }
+    const host = req?.headers?.host || 'galaxy-palace.onrender.com';
+    const proto =
+      (req?.headers?.['x-forwarded-proto'] as string) ||
+      (host.includes('localhost') ? 'http' : 'https');
+    return `${proto}://${host}`;
+  }
+
+  private async notifyAdminWhatsApp(
+    req: Request,
+    payload: {
+      bookingGroupId: string;
+      guestName: string;
+      mobile: string;
+      payerMobile: string;
+      checkIn: string;
+      checkOut: string;
+      nights: number;
+      priceMode: PriceMode;
+      totalAmount: number;
+      rooms: Array<{ roomNumber: string; roomType: string; total: number }>;
+      primaryBookingId?: number | string;
+    },
+  ): Promise<{ waMeUrl: string; sentViaApi: boolean }> {
+    const adminWa = this.normalizeMobile(
+      process.env.ADMIN_WHATSAPP_NUMBER || '',
+    );
+    const baseUrl = this.getBaseUrl(req);
+    const confirmId = payload.primaryBookingId || payload.bookingGroupId;
+    const token = this.signQuickConfirmToken(confirmId);
+    const confirmUrl = `${baseUrl}/admin/quick-confirm/${encodeURIComponent(
+      String(confirmId),
+    )}?token=${encodeURIComponent(token)}&group=${encodeURIComponent(
+      payload.bookingGroupId,
+    )}`;
+
+    const roomsText = payload.rooms
+      .map((r) => `• Room ${r.roomNumber} (${r.roomType}): ₹${r.total}`)
+      .join('\n');
+
+    const message = [
+      `🏨 *Hotel Galaxy Palace — New Booking Alert*`,
+      `Group: ${payload.bookingGroupId}`,
+      `Guest: ${payload.guestName} (${payload.mobile})`,
+      `Payer UPI Ref: ${payload.payerMobile}`,
+      `Stay: ${payload.checkIn} → ${payload.checkOut} (${payload.nights} nt)`,
+      `Mode: ${payload.priceMode}`,
+      roomsText,
+      `💰 *Total Amount: ₹${payload.totalAmount}*`,
+      ``,
+      `✅ Price check karke confirm karein:`,
+      confirmUrl,
+    ].join('\n');
+
+    const waMeUrl = adminWa
+      ? `https://wa.me/91${adminWa}?text=${encodeURIComponent(message)}`
+      : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+    // Optional automatic push via CallMeBot / webhook if configured
+    let sentViaApi = false;
+    const webhookUrl = process.env.WHATSAPP_WEBHOOK_URL;
+    if (webhookUrl && adminWa) {
+      try {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: `91${adminWa}`,
+            message,
+            confirmUrl,
+            bookingGroupId: payload.bookingGroupId,
+            totalAmount: payload.totalAmount,
+          }),
+        });
+        sentViaApi = true;
+      } catch (err) {
+        console.error('WhatsApp webhook error:', err);
+      }
+    }
+
+    return { waMeUrl, sentViaApi };
+  }
+
   private isBookingAdminConfirmed(booking: any): boolean {
     const statusStr = String(booking?.status || '').trim();
     const rawTxn = String(booking?.transactionId || '').trim();
@@ -79,9 +193,7 @@ export class AppController {
 
     if (isRejectedOrCancelled || isPending) return false;
     return (
-      statusStr === 'Confirmed' ||
-      statusStr === 'Paid' ||
-      rawTxn.length > 0
+      statusStr === 'Confirmed' || statusStr === 'Paid' || rawTxn.length > 0
     );
   }
 
@@ -198,6 +310,30 @@ export class AppController {
     });
   }
 
+  private resolveBookingAmount(
+    item: any,
+    rowPriceMode: PriceMode,
+    listedPerNight: number,
+    nights: number,
+  ): number {
+    const manualOverride = Number(item?.manualAmount ?? 0);
+    const isManualFlag = Boolean(item?.isManualAmount) || manualOverride > 0;
+    const storedRoomAmt = Number(item?.roomAmount ?? 0);
+    const storedRawAmt = Number(item?.amount ?? 0);
+
+    if (rowPriceMode === 'MANUAL') {
+      if (manualOverride > 0) return manualOverride;
+      if (storedRoomAmt > 0) return storedRoomAmt;
+      if (storedRawAmt > 0) return storedRawAmt;
+      return listedPerNight > 0 ? listedPerNight * nights : 0;
+    }
+
+    if (isManualFlag && manualOverride > 0) return manualOverride;
+    if (listedPerNight > 0) return listedPerNight * nights;
+    if (storedRoomAmt > 0) return storedRoomAmt;
+    return storedRawAmt;
+  }
+
   private extractBookingTimeMs(item: any): number {
     const grp = String(item?.bookingGroupId || '').trim();
     const grpMatch = grp.match(/^GRP-(\d{10,15})-/);
@@ -215,7 +351,6 @@ export class AppController {
     return Number(item?.id) || 0;
   }
 
-  // Helper: Build time-slot-wise slips & totals for a mobile number
   private async buildMobileSlipData(
     cleanMobile: string,
     windowMinutes = 15,
@@ -278,18 +413,12 @@ export class AppController {
             : currentPriceMode;
 
       const listedPerNight = Number(roomObj?.price || 0);
-      const storedRoomAmt = Number(item?.roomAmount || 0);
-      const storedRawAmt = Number(item?.amount || 0);
-
-      // Locked mode uses DB room tariff; manual/negotiated mode prefers stored roomAmount
-      const computedAmount =
-        rowPriceMode === 'LOCKED' && listedPerNight > 0
-          ? listedPerNight * nights
-          : storedRoomAmt > 0
-            ? storedRoomAmt
-            : listedPerNight > 0
-              ? listedPerNight * nights
-              : storedRawAmt;
+      const computedAmount = this.resolveBookingAmount(
+        item,
+        rowPriceMode,
+        listedPerNight,
+        nights,
+      );
 
       const slipAmount = isRejectedOrCancelled ? 0 : computedAmount;
       const perNight = nights > 0 ? Math.round(slipAmount / nights) : slipAmount;
@@ -403,7 +532,6 @@ export class AppController {
     };
   }
 
-  // 0. Rooms Catalog for Auto-Filling AC/Non-AC, Price & Lock Mode in Modals
   @Get('api/rooms-catalog')
   async getRoomsCatalog(@Query('date') date?: string) {
     const selectedDate =
@@ -429,7 +557,6 @@ export class AppController {
     };
   }
 
-  // 1. Main Website Homepage (For Customers)
   @Get()
   @Render('index')
   async root(@Query('date') date?: string) {
@@ -463,9 +590,12 @@ export class AppController {
     };
   }
 
-  // 2. Customer Online Room Booking (Room-Wise Price Split + Admin Lock Enforcement)
   @Post('book')
-  async customerBookRoom(@Body() body: any, @Res() res: Response) {
+  async customerBookRoom(
+    @Body() body: any,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
     try {
       const rawRoomIds = body.roomIds ?? body.roomId;
       const roomIdList: number[] = (
@@ -544,9 +674,15 @@ export class AppController {
         }
       } else {
         const hasExplicitMapRates = selectedRooms.some(
-          (r) => (roomPriceMap[String(r.roomId)] ?? roomPriceMap[r.roomNumber] ?? 0) > 0,
+          (r) =>
+            (roomPriceMap[String(r.roomId)] ??
+              roomPriceMap[r.roomNumber] ??
+              0) > 0,
         );
-        if (!hasExplicitMapRates && (!manualPerNightTotal || manualPerNightTotal <= 0)) {
+        if (
+          !hasExplicitMapRates &&
+          (!manualPerNightTotal || manualPerNightTotal <= 0)
+        ) {
           return res.send(
             `<script>alert('Please enter a valid manual price per night!'); window.history.back();</script>`,
           );
@@ -577,10 +713,12 @@ export class AppController {
       const totalAmountAllRooms = roomMeta.reduce((sum, m) => sum + m.total, 0);
       const bookingGroupId = `GRP-${Date.now()}-${guestMobile.slice(-4)}`;
       const serviceAny = this.appService as any;
+      let primaryBookingId: any = bookingGroupId;
 
       for (const item of roomMeta) {
+        let created: any = null;
         if (typeof serviceAny.bookRoomWithMeta === 'function') {
-          await serviceAny.bookRoomWithMeta({
+          created = await serviceAny.bookRoomWithMeta({
             roomId: item.roomId,
             guestName,
             mobile: guestMobile,
@@ -592,11 +730,13 @@ export class AppController {
             purpose,
             bookingGroupId,
             roomAmount: item.total,
+            manualAmount: !isLocked ? item.total : null,
+            isManualAmount: !isLocked,
             perNightPrice: item.perNight,
             priceMode,
           });
         } else {
-          await this.appService.bookRoom(
+          created = await this.appService.bookRoom(
             item.roomId,
             guestName,
             guestMobile,
@@ -610,6 +750,33 @@ export class AppController {
             item.total,
           );
         }
+        if (created?.id && primaryBookingId === bookingGroupId) {
+          primaryBookingId = created.id;
+        }
+      }
+
+      const wa = await this.notifyAdminWhatsApp(req, {
+        bookingGroupId,
+        guestName,
+        mobile: guestMobile,
+        payerMobile,
+        checkIn: String(checkIn).slice(0, 10),
+        checkOut: String(checkOut).slice(0, 10),
+        nights,
+        priceMode,
+        totalAmount: totalAmountAllRooms,
+        rooms: roomMeta.map((m) => ({
+          roomNumber: m.roomNumber,
+          roomType: m.roomType,
+          total: m.total,
+        })),
+        primaryBookingId,
+      });
+
+      const wantsWaRedirect =
+        body.openWhatsApp === 'true' || body.openWhatsApp === true;
+      if (wantsWaRedirect && !wa.sentViaApi) {
+        return res.redirect(wa.waMeUrl);
       }
 
       return res.redirect('/#live-availability');
@@ -624,7 +791,68 @@ export class AppController {
     }
   }
 
-  // 2B. Public Self-Service: Lookup ALL Bookings & Time-Based Slips by Mobile
+  // One-Tap WhatsApp Quick Confirm (Admin verifies price in WhatsApp & taps link)
+  @Get('admin/quick-confirm/:id')
+  async adminQuickConfirm(
+    @Param('id') id: string,
+    @Query('token') token: string,
+    @Query('group') group: string,
+    @Res() res: Response,
+  ) {
+    if (!this.verifyQuickConfirmToken(id, token)) {
+      return res.status(403).send('Invalid or expired WhatsApp confirm link.');
+    }
+
+    const serviceAny = this.appService as any;
+    const numericId = Number(id);
+
+    try {
+      if (group && serviceAny.bookingRepo) {
+        const groupRows = await serviceAny.bookingRepo.find({
+          where: { bookingGroupId: group },
+        });
+        for (const b of groupRows || []) {
+          const cleanTxn = String(b.transactionId || '')
+            .replace(/^(PENDING:|FAILED:)/, '')
+            .trim();
+          b.transactionId = cleanTxn || 'VERIFIED-WHATSAPP';
+          b.status = 'Confirmed';
+          await serviceAny.bookingRepo.save(b);
+        }
+      } else if (typeof serviceAny.updatePaymentStatus === 'function' && numericId > 0) {
+        await serviceAny.updatePaymentStatus(numericId, 'PAID');
+      } else if (serviceAny.bookingRepo && numericId > 0) {
+        const booking = await serviceAny.bookingRepo.findOne({
+          where: { id: numericId },
+        });
+        if (booking) {
+          const cleanTxn = String(booking.transactionId || '')
+            .replace(/^(PENDING:|FAILED:)/, '')
+            .trim();
+          booking.transactionId = cleanTxn || 'VERIFIED-WHATSAPP';
+          booking.status = 'Confirmed';
+          await serviceAny.bookingRepo.save(booking);
+        }
+      }
+
+      return res.send(`
+        <!doctype html>
+        <html>
+          <head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booking Confirmed</title></head>
+          <body style="font-family:sans-serif;text-align:center;padding:40px;">
+            <h2>✅ Booking Confirmed via WhatsApp</h2>
+            <p>Booking / Group: <strong>${String(group || id)}</strong> ab Confirmed mark ho chuka hai.</p>
+            <a href="/admin" style="display:inline-block;margin-top:16px;padding:10px 18px;background:#111;color:#fff;text-decoration:none;border-radius:6px;">Open Admin Dashboard</a>
+          </body>
+        </html>
+      `);
+    } catch (err: any) {
+      return res
+        .status(500)
+        .send(`Quick confirm failed: ${err?.message || 'Unknown error'}`);
+    }
+  }
+
   @Get('api/my-bookings')
   async myBookings(@Query('mobile') mobile: string) {
     const cleanMobile = this.normalizeMobile(mobile);
@@ -678,7 +906,6 @@ export class AppController {
     };
   }
 
-  // 2B-2. Edit / Correct a Booking (Room change locked once Admin confirms)
   @Patch('api/my-bookings/:id')
   async editMyBooking(
     @Param('id') id: string,
@@ -691,6 +918,7 @@ export class AppController {
       checkIn?: string;
       checkOut?: string;
       amount?: number;
+      manualAmount?: number;
       status?: 'Confirmed' | 'Pending Verify' | 'Rejected' | 'Cancelled';
     },
   ) {
@@ -721,8 +949,12 @@ export class AppController {
         };
       }
 
+      const priceMode = await this.getPriceModeState();
       let resolvedRoomType = body.roomType;
-      let resolvedAmount = body.amount;
+      const explicitManual = Number(body.manualAmount ?? body.amount);
+      const hasExplicitManual =
+        !Number.isNaN(explicitManual) && explicitManual > 0;
+      let resolvedAmount = hasExplicitManual ? explicitManual : body.amount;
       const resolvedRoomId = body.newRoomId ? Number(body.newRoomId) : undefined;
 
       if (resolvedRoomId) {
@@ -732,8 +964,13 @@ export class AppController {
         );
         if (roomObj) {
           resolvedRoomType = this.normalizeRoomType(roomObj);
-          const nights = this.calculateNights(body.checkIn, body.checkOut);
-          resolvedAmount = Number(roomObj.price || 0) * nights;
+          const nights = this.calculateNights(
+            body.checkIn || existingBooking?.checkIn,
+            body.checkOut || existingBooking?.checkOut,
+          );
+          if (!hasExplicitManual || priceMode === 'LOCKED') {
+            resolvedAmount = Number(roomObj.price || 0) * nights;
+          }
         }
       }
 
@@ -743,6 +980,8 @@ export class AppController {
           roomId: resolvedRoomId,
           roomType: resolvedRoomType,
           amount: resolvedAmount,
+          manualAmount: hasExplicitManual ? explicitManual : undefined,
+          isManualAmount: hasExplicitManual ? true : undefined,
           mobile: cleanMobile || undefined,
         });
         return { ok: true, booking: updated };
@@ -775,7 +1014,11 @@ export class AppController {
         if (body.checkOut && 'checkOut' in booking) {
           booking.checkOut = body.checkOut;
         }
-        if (
+        if (hasExplicitManual) {
+          booking.amount = explicitManual;
+          if ('manualAmount' in booking) booking.manualAmount = explicitManual;
+          if ('isManualAmount' in booking) booking.isManualAmount = true;
+        } else if (
           resolvedAmount !== undefined &&
           !Number.isNaN(Number(resolvedAmount))
         ) {
@@ -795,7 +1038,6 @@ export class AppController {
     }
   }
 
-  // 2C. Public Self-Service: Cancel a Room & Release Room Availability
   @Post('api/my-bookings/:id/cancel')
   async cancelMyRoom(
     @Param('id') id: string,
@@ -819,7 +1061,6 @@ export class AppController {
     }
   }
 
-  // 2C-2. Public Self-Service: Reject a Booking & Release Room Availability
   @Post('api/my-bookings/:id/reject')
   async rejectMyRoom(
     @Param('id') id: string,
@@ -872,7 +1113,6 @@ export class AppController {
     }
   }
 
-  // 2D. Public Self-Service: Swap / Change Room & Recalculate Slip (Locked if Confirmed)
   @Post('api/my-bookings/:id/change-room')
   async changeMyRoom(
     @Param('id') id: string,
@@ -928,14 +1168,12 @@ export class AppController {
     }
   }
 
-  // 3. Show Admin Login Page
   @Get('admin/login')
   @Render('admin-login')
   adminLoginPage() {
     return { error: null, message: null };
   }
 
-  // 4. Verify Admin Login
   @Post('admin/login')
   async adminLogin(@Body() body: any, @Res() res: Response) {
     const admin = await this.appService.validateAdmin(
@@ -952,7 +1190,6 @@ export class AppController {
     });
   }
 
-  // 5. Show Admin Dashboard
   @Get('admin')
   async adminDashboard(
     @Req() req: Request,
@@ -1011,17 +1248,12 @@ export class AppController {
             : priceMode;
 
       const listedPerNight = Number(roomObj?.price || 0);
-      const storedRoomAmt = Number(item.roomAmount || 0);
-      const storedRawAmt = Number(item.amount || 0);
-
-      const rowNightTotal =
-        rowPriceMode === 'LOCKED' && listedPerNight > 0
-          ? listedPerNight * nights
-          : storedRoomAmt > 0
-            ? storedRoomAmt
-            : listedPerNight > 0
-              ? listedPerNight * nights
-              : storedRawAmt;
+      const rowNightTotal = this.resolveBookingAmount(
+        item,
+        rowPriceMode,
+        listedPerNight,
+        nights,
+      );
 
       const isConfirmedPaid =
         !isRejectedOrCancelled &&
@@ -1049,7 +1281,10 @@ export class AppController {
         amount: isRejectedOrCancelled ? 0 : rowNightTotal,
         displayAmount: isRejectedOrCancelled ? 0 : rowNightTotal,
         _groupKey: grpKey || `SINGLE-${item.id}`,
-        _usePerRowNightTotal: listedPerNight > 0 || storedRoomAmt > 0,
+        _usePerRowNightTotal:
+          listedPerNight > 0 ||
+          Number(item.roomAmount || 0) > 0 ||
+          Number(item.manualAmount || 0) > 0,
       };
     });
 
@@ -1110,7 +1345,6 @@ export class AppController {
     });
   }
 
-  // 5A. Toggle Price Mode (LOCKED / MANUAL) & Optional Show Price Flag
   @Post('admin/toggle-price')
   async adminToggleRoomPrice(
     @Body() body: any,
@@ -1148,7 +1382,6 @@ export class AppController {
     return res.redirect('/admin');
   }
 
-  // 5A-2. Update Room Number, Type & Price from Admin Dashboard
   @Post('admin/update-room/:id')
   async adminUpdateRoom(
     @Param('id') id: string,
@@ -1186,7 +1419,6 @@ export class AppController {
     return res.redirect('/admin');
   }
 
-  // 5B. Admin Verify Payment: Mark as PAID
   @Post('admin/mark-paid/:id')
   async adminMarkPaid(
     @Param('id') id: string,
@@ -1219,7 +1451,6 @@ export class AppController {
     return res.redirect('/admin');
   }
 
-  // 5C. Admin Verify Payment: Mark as FAILED / REJECTED
   @Post('admin/mark-failed/:id')
   async adminMarkFailed(
     @Param('id') id: string,
@@ -1253,7 +1484,6 @@ export class AppController {
     return res.redirect('/admin');
   }
 
-  // 5C-2. Receipt / Slip (JSON for modal, Mobile-Friendly HTML for print/PDF)
   @Get('admin/receipt/:id')
   async adminReceipt(
     @Param('id') id: string,
@@ -1308,7 +1538,6 @@ export class AppController {
     }
   }
 
-  // 5C-3. Public / Printable Slip JSON Endpoint (Time-Slot Aware)
   @Get('receipt/:id')
   async publicReceipt(
     @Param('id') id: string,
@@ -1360,7 +1589,6 @@ export class AppController {
     }
   }
 
-  // 5C-4. Public A4 Printable Slip Page (receipt.hbs) — Time-Slot Slip by Default
   @Get('receipt/:id/view')
   async publicReceiptView(
     @Param('id') id: string,
@@ -1476,7 +1704,6 @@ export class AppController {
     }
   }
 
-  // 5C-5. Admin Time-Based Mobile Slip (Separate Slip per Booking Time)
   @Get('admin/mobile-slip')
   async adminMobileSlip(
     @Query('mobile') mobile: string,
@@ -1584,7 +1811,6 @@ export class AppController {
     });
   }
 
-  // 5D. Booking Records Page
   @Get('bookings')
   async viewBookingRecords(@Req() req: Request, @Res() res: Response) {
     if (req.cookies?.['admin_logged_in'] !== 'true') {
@@ -1595,7 +1821,6 @@ export class AppController {
     return res.render('bookings', { bookings });
   }
 
-  // 6. Walk-in / Reception Booking from Admin Dashboard
   @Post('admin/book')
   async adminBookRoom(
     @Body() body: any,
@@ -1643,7 +1868,7 @@ export class AppController {
       const listedSum = roomAmounts.reduce((a, b) => a + b, 0);
 
       const finalRoomAmounts =
-        priceMode === 'LOCKED' || listedSum > 0
+        priceMode === 'LOCKED' || (listedSum > 0 && manualTotal <= 0)
           ? roomAmounts
           : this.splitAmountAcrossRooms(manualTotal, roomIdList.length);
 
@@ -1667,7 +1892,12 @@ export class AppController {
             purpose,
             bookingGroupId,
             roomAmount: singleRoomTotal,
-            perNightPrice: nights > 0 ? Math.round(singleRoomTotal / nights) : singleRoomTotal,
+            manualAmount: priceMode === 'MANUAL' ? singleRoomTotal : null,
+            isManualAmount: priceMode === 'MANUAL',
+            perNightPrice:
+              nights > 0
+                ? Math.round(singleRoomTotal / nights)
+                : singleRoomTotal,
             priceMode,
           });
         } else {
@@ -1699,7 +1929,6 @@ export class AppController {
     }
   }
 
-  // 7. Room Checkout from Admin Dashboard
   @Post('admin/checkout/:id')
   async adminCheckout(
     @Param('id') id: string,
@@ -1744,7 +1973,6 @@ export class AppController {
     return res.redirect('/admin');
   }
 
-  // 8. Delete Booking History from Admin Dashboard
   @Post('admin/delete-booking/:id')
   async adminDeleteBooking(
     @Param('id') id: string,
@@ -1759,14 +1987,12 @@ export class AppController {
     return res.redirect('/admin');
   }
 
-  // 9. Show Forgot Password Page
   @Get('admin/forgot-password')
   @Render('forgot-password')
   forgotPasswordPage() {
     return { error: null, message: null, email: '' };
   }
 
-  // 10. Send 6-Digit OTP to Registered Email
   @Post('admin/send-otp')
   async sendOtp(@Body() body: any, @Res() res: Response) {
     const sent = await this.appService.sendPasswordOtp(body.email);
@@ -1784,7 +2010,6 @@ export class AppController {
     });
   }
 
-  // 11. Verify OTP and Reset Password
   @Post('admin/reset-password')
   async resetPassword(@Body() body: any, @Res() res: Response) {
     const success = await this.appService.verifyOtpAndResetPassword(
@@ -1805,14 +2030,12 @@ export class AppController {
     });
   }
 
-  // 12. Admin Logout
   @Get('admin/logout')
   adminLogout(@Res() res: Response) {
     res.clearCookie('admin_logged_in');
     return res.redirect('/admin/login');
   }
 
-  // 13. AI Help Center Chat Endpoint (Gemini AI)
   @Post('api/hotel-chat')
   async hotelAiChat(@Body('message') message: string) {
     const userMsg = (message || '').trim();
