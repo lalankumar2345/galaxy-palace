@@ -7,16 +7,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    @page { size: A4 portrait; margin: 8mm; }
+    @page { size: A4 portrait; margin: 6mm; }
 
     body {
       font-family: 'Poppins', Arial, sans-serif;
       background: #0b132b;
-      padding: 16px;
+      padding: 12px;
       color: #0f172a;
       display: flex;
       justify-content: center;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .slip-card {
@@ -33,34 +34,54 @@
     .slip-header {
       background: linear-gradient(90deg, #0b132b 0%, #1e3a8a 100%);
       color: #fbbf24;
-      padding: 16px 20px;
+      padding: 14px 18px;
       text-align: center;
       border-bottom: 3px solid #f59e0b;
     }
 
     .slip-header h1 {
       font-family: 'Cinzel Decorative', Georgia, serif;
-      font-size: 20px;
-      letter-spacing: 0.7px;
+      font-size: 19px;
+      letter-spacing: 0.6px;
       margin-bottom: 3px;
+      word-break: break-word;
     }
 
-    .slip-header p { font-size: 11px; color: #e2e8f0; }
+    .slip-header p { font-size: 10.5px; color: #e2e8f0; }
+
+    .slip-meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
 
     .slip-badge {
       display: inline-block;
-      margin-top: 8px;
       background: #fbbf24;
       color: #0b132b;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 3px 12px;
+      padding: 3px 11px;
       border-radius: 999px;
       text-transform: uppercase;
     }
 
+    .mode-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .mode-locked { background: #dc2626; color: #ffffff; }
+    .mode-manual { background: #0284c7; color: #ffffff; }
+
     .slip-body {
-      padding: 16px 20px;
+      padding: 14px 18px;
       position: relative;
       overflow: hidden;
     }
@@ -78,15 +99,15 @@
 
     .slip-watermark span {
       font-family: 'Cinzel Decorative', Georgia, serif;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
-      letter-spacing: 2.5px;
+      letter-spacing: 2px;
       color: rgba(11, 19, 43, 0.055);
       transform: rotate(-28deg);
       white-space: nowrap;
     }
 
-    .slip-content { position: relative; z-index: 1; }
+    .slip-content { position: relative; z-index: 1; min-width: 0; }
 
     .slot-bar, .summary-strip {
       display: flex;
@@ -95,7 +116,7 @@
       align-items: center;
       padding: 7px 10px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       margin-bottom: 10px;
     }
 
@@ -105,9 +126,10 @@
       background: #fff;
       color: #1e3a8a;
       border: 1px solid #93c5fd;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .summary-strip {
       justify-content: space-between;
@@ -120,11 +142,11 @@
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px 16px;
+      gap: 7px 14px;
       border: 1px solid #94a3b8;
-      padding: 12px 14px;
-      background: rgba(255, 255, 255, 0.92);
-      font-size: 11.5px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.94);
+      font-size: 11px;
     }
 
     .form-field {
@@ -133,29 +155,37 @@
       gap: 8px;
       border-bottom: 1px dotted #64748b;
       padding-bottom: 3px;
+      min-width: 0;
     }
-    .form-field strong { color: #0b132b; font-weight: 700; }
-    .form-field span { color: #1e293b; font-weight: 600; text-align: right; }
+    .form-field strong { color: #0b132b; font-weight: 700; flex-shrink: 0; }
+    .form-field span {
+      color: #1e293b;
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
 
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      margin-top: 12px;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 11px;
       border: 1px solid #0b132b;
       background: #fff;
     }
 
-    table { width: 100%; min-width: 500px; border-collapse: collapse; font-size: 11.5px; }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 11px; }
     th {
       background: #0b132b;
       color: #fbbf24;
-      padding: 7px 9px;
+      padding: 7px 8px;
       text-align: left;
-      font-size: 10.5px;
+      font-size: 10px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
-    th:nth-child(4), th:nth-child(5), td:nth-child(4), td:nth-child(5) { text-align: right; }
-    td { padding: 7px 9px; border-top: 1px solid #cbd5e1; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    td { padding: 7px 8px; border-top: 1px solid #cbd5e1; }
     tr.row-rejected td { background: #fef2f2; color: #991b1b; }
     td.strike { text-decoration: line-through; color: #94a3b8; }
 
@@ -163,32 +193,33 @@
     .rejected-tag { color: #dc2626; font-weight: 800; }
 
     .total-box {
-      margin-top: 12px;
+      margin-top: 11px;
       border: 1.5px solid #0b132b;
       background: #fef3c7;
       padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 14.5px;
+      gap: 10px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #0b132b;
     }
-    .total-amount { color: #15803d; font-size: 18px; }
+    .total-amount { color: #15803d; font-size: 17px; white-space: nowrap; }
 
     .note {
-      margin-top: 10px;
-      font-size: 10.5px;
+      margin-top: 9px;
+      font-size: 10px;
       color: #334155;
       line-height: 1.45;
     }
 
     .sign-row {
-      margin-top: 22px;
+      margin-top: 20px;
       display: flex;
       justify-content: space-between;
-      gap: 24px;
-      font-size: 11px;
+      gap: 20px;
+      font-size: 10.5px;
     }
     .sign-box {
       flex: 1;
@@ -199,7 +230,7 @@
     }
 
     .actions {
-      padding: 11px 20px 15px;
+      padding: 10px 18px 14px;
       background: #f8fafc;
       border-top: 1px solid #cbd5e1;
       display: flex;
@@ -210,32 +241,56 @@
       background: #15803d;
       color: #fff;
       border: none;
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 6px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
     }
     .btn-back {
       background: #0b132b;
       color: #fbbf24;
       text-decoration: none;
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 6px;
       font-weight: 700;
+      text-align: center;
     }
 
     @media (max-width: 640px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .sign-row { flex-direction: column; gap: 16px; }
-      .actions { flex-direction: column; }
+      body { padding: 6px; }
+      .slip-header { padding: 11px 12px; }
+      .slip-header h1 { font-size: 15px; }
+      .slip-body { padding: 10px 10px; }
+      .form-grid { grid-template-columns: 1fr; padding: 8px 10px; }
+      .summary-strip { flex-direction: column; align-items: flex-start; gap: 3px; }
+      .sign-row { flex-direction: column; gap: 16px; margin-top: 14px; }
+      .actions { flex-direction: column; padding: 10px; }
+      .total-box { font-size: 12.5px; }
+      .total-amount { font-size: 15.5px; }
     }
 
     @media print {
-      body { background: #fff !important; padding: 0 !important; }
-      .slip-card { border: 1.5px solid #0b132b !important; }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .slip-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        border: 1.5px solid #0b132b !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      .slip-body { overflow: visible !important; padding: 10px 12px !important; }
       .slot-bar, .summary-strip, .actions { display: none !important; }
-      .table-wrap { overflow: visible !important; }
-      table { min-width: 0 !important; width: 100% !important; }
+      .table-wrap { overflow: visible !important; border: 1px solid #0b132b !important; }
+      table { min-width: 0 !important; width: 100% !important; font-size: 10px !important; }
+      th, td { padding: 5px 6px !important; }
     }
   </style>
 </head>
@@ -244,7 +299,14 @@
     <div class="slip-header">
       <h1>{{#if hotelName}}{{hotelName}}{{else}}HOTEL GALAXY PALACE{{/if}}</h1>
       <p>{{#if hotelAddress}}{{hotelAddress}}{{else}}Station Road, Sultanganj, Bhagalpur (Bihar){{/if}} • 24×7 Helpdesk: +91 87097 95399</p>
-      <div class="slip-badge">Official Hotel Booking Form &amp; Receipt</div>
+      <div class="slip-meta-badges">
+        <div class="slip-badge">Official Hotel Booking Form &amp; Receipt</div>
+        {{#if booking.priceMode}}
+          <span class="mode-badge {{#if (eq booking.priceMode 'LOCKED')}}mode-locked{{else}}mode-manual{{/if}}">
+            Price Mode: {{booking.priceMode}}
+          </span>
+        {{/if}}
+      </div>
     </div>
 
     <div class="slip-body">
@@ -293,9 +355,11 @@
               <tr>
                 <th>Room No</th>
                 <th>Type</th>
+                <th class="num">Per Night</th>
+                <th class="num">Nights</th>
                 <th>Status</th>
-                <th>Listed Amount</th>
-                <th>Slip Amount</th>
+                <th class="num">Listed Amt</th>
+                <th class="num">Slip Amt</th>
               </tr>
             </thead>
             <tbody>
@@ -303,13 +367,15 @@
                 <tr class="{{#if this.isRejected}}row-rejected{{/if}}">
                   <td><strong>Room {{this.roomNumber}}</strong></td>
                   <td>{{this.roomType}}</td>
+                  <td class="num">₹{{#if this.perNight}}{{this.perNight}}{{else}}{{this.perNightPrice}}{{/if}}</td>
+                  <td class="num">{{#if this.nights}}{{this.nights}}{{else}}{{../nights}}{{/if}}</td>
                   <td><span class="{{#if this.isRejected}}rejected-tag{{else}}active-tag{{/if}}">{{this.status}}</span></td>
-                  <td class="{{#if this.isRejected}}strike{{/if}}">₹{{this.listedAmount}}</td>
-                  <td><span class="{{#if this.isRejected}}rejected-tag{{/if}}">₹{{this.effectiveAmount}}</span></td>
+                  <td class="num {{#if this.isRejected}}strike{{/if}}">₹{{this.listedAmount}}</td>
+                  <td class="num"><span class="{{#if this.isRejected}}rejected-tag{{else}}active-tag{{/if}}">₹{{#if this.slipAmount}}{{this.slipAmount}}{{else}}{{this.effectiveAmount}}{{/if}}</span></td>
                 </tr>
               {{else}}
                 <tr>
-                  <td colspan="5" style="text-align:center; color:#64748b;">No rooms found in this booking group.</td>
+                  <td colspan="7" style="text-align:center; color:#64748b;">No rooms found in this booking group.</td>
                 </tr>
               {{/each}}
             </tbody>
