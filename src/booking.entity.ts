@@ -32,6 +32,12 @@ export class Booking {
   @Column({ type: 'int', default: 0 })
   amount: number;
 
+  @Column({ type: 'int', nullable: true })
+  manualAmount: number | null;
+
+  @Column({ default: false })
+  isManualAmount: boolean;
+
   @Column({ default: 'Pay at Hotel' })
   paymentMethod: string;
 
