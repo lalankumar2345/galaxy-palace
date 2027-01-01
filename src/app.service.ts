@@ -19,6 +19,8 @@ export interface BookRoomMetaInput {
   purpose?: string;
   bookingGroupId?: string;
   roomAmount?: number;
+  manualAmount?: number | null;
+  isManualAmount?: boolean;
   perNightPrice?: number;
   priceMode?: PriceMode;
 }
@@ -56,7 +58,6 @@ export class AppService implements OnModuleInit {
     return String(raw || '').toUpperCase() === 'LOCKED' ? 'LOCKED' : 'MANUAL';
   }
 
-  // Server start hone par 18 rooms aur default admin seed karega
   async onModuleInit() {
     const roomCount = await this.roomRepo.count();
     if (roomCount === 0) {
@@ -95,7 +96,6 @@ export class AppService implements OnModuleInit {
     }
   }
 
-  // Price Show / Hide Flag Getters & Setters
   async getShowRoomPrice(): Promise<boolean> {
     return this.showRoomPrice;
   }
@@ -104,7 +104,6 @@ export class AppService implements OnModuleInit {
     this.showRoomPrice = Boolean(isVisible);
   }
 
-  // Admin Price Mode (LOCKED / MANUAL) Getters & Setters
   async getPriceMode(): Promise<PriceMode> {
     return this.priceMode;
   }
@@ -117,7 +116,6 @@ export class AppService implements OnModuleInit {
     }
   }
 
-  // Admin Dashboard se Room Number, Type aur Price Update karein
   async updateRoomDetails(
     roomId: number,
     roomNumber: string,
@@ -137,7 +135,6 @@ export class AppService implements OnModuleInit {
     await this.roomRepo.save(room);
   }
 
-  // Helper: Room ko free karein agar us par koi dusri active booking na ho
   private async releaseRoomIfUnused(
     roomNumber: string,
     excludeBookingId: number,
@@ -166,7 +163,7 @@ export class AppService implements OnModuleInit {
     }
   }
 
-  // Helper: Per-room amount (priceMode & nights aware)
+  // Helper: Per-room amount (manual override > locked tariff > stored roomAmount > nights)
   private computeBookingRoomAmount(b: any, allRooms: Room[]): number {
     const roomObj = allRooms.find(
       (r) =>
@@ -178,22 +175,28 @@ export class AppService implements OnModuleInit {
     const nights = this.calculateNights(checkIn, checkOut);
     const mode = this.normalizePriceMode(b.priceMode || this.priceMode);
 
-    if (mode === 'LOCKED' && roomObj && Number(roomObj.price) > 0) {
-      return Number(roomObj.price) * nights;
+    const manualVal = Number(b.manualAmount ?? 0);
+    const hasManualOverride =
+      Boolean(b.isManualAmount) || manualVal > 0;
+
+    if (mode === 'MANUAL') {
+      if (manualVal > 0) return manualVal;
+      if (Number(b.roomAmount) > 0) return Number(b.roomAmount);
+      if (Number(b.perNightPrice) > 0) return Number(b.perNightPrice) * nights;
+      if (Number(b.amount) > 0) return Number(b.amount);
+      return roomObj && Number(roomObj.price) > 0
+        ? Number(roomObj.price) * nights
+        : 0;
     }
-    if (Number(b.roomAmount) > 0) {
-      return Number(b.roomAmount);
-    }
-    if (Number(b.perNightPrice) > 0) {
-      return Number(b.perNightPrice) * nights;
-    }
+
+    if (hasManualOverride && manualVal > 0) return manualVal;
     if (roomObj && Number(roomObj.price) > 0) {
       return Number(roomObj.price) * nights;
     }
+    if (Number(b.roomAmount) > 0) return Number(b.roomAmount);
     return Number(b.amount) || 0;
   }
 
-  // Helper: Group ke active rooms ka total recalculate karke update karein
   private async recalculateGroupAmounts(
     bookingGroupId?: string | null,
     fallbackBooking?: any,
@@ -235,11 +238,12 @@ export class AppService implements OnModuleInit {
 
     for (const b of groupBookings) {
       const computedRoomAmt = this.computeBookingRoomAmount(b, allRooms);
-      if ('roomAmount' in b || !b.roomAmount) {
-        b.roomAmount = computedRoomAmt;
-      }
+      b.roomAmount = computedRoomAmt;
       if (b.status === 'Rejected' || b.status === 'Cancelled') {
         b.amount = 0;
+      } else if (Boolean(b.isManualAmount) && Number(b.manualAmount) > 0) {
+        // Keep manual per-room total intact when single-room or group manual is set
+        b.amount = groupBookings.length === 1 ? computedRoomAmt : updatedTotal;
       } else {
         b.amount = updatedTotal;
       }
@@ -249,7 +253,6 @@ export class AppService implements OnModuleInit {
     return updatedTotal;
   }
 
-  // 1. Sabhi rooms aur kisi specific date ki availability database se nikalein
   async getAllRooms(selectedDate?: string): Promise<any[]> {
     const rooms = await this.roomRepo.find({ order: { id: 'ASC' } });
     const allBookings: any[] = await this.bookingRepo.find({
@@ -319,7 +322,6 @@ export class AppService implements OnModuleInit {
     });
   }
 
-  // 2. Sabhi active bookings database se nikalein (index.hbs aur bookings.hbs ke liye)
   async getAllBookings(): Promise<any[]> {
     const allBookings: any[] = await this.bookingRepo.find({
       order: { id: 'DESC' },
@@ -342,7 +344,6 @@ export class AppService implements OnModuleInit {
       }));
   }
 
-  // 3A. Metadata-aware booking method (called by AppController when available)
   async bookRoomWithMeta(input: BookRoomMetaInput): Promise<any> {
     const room = await this.roomRepo.findOne({ where: { id: input.roomId } });
     if (!room) {
@@ -389,14 +390,20 @@ export class AppService implements OnModuleInit {
         ? input.purpose.trim()
         : 'Normal Stay';
 
+    const manualInputVal = Number(input.manualAmount ?? 0);
+    const isManualOverride =
+      mode === 'MANUAL' && (Boolean(input.isManualAmount) || manualInputVal > 0 || Number(input.roomAmount) > 0);
+
     const resolvedRoomAmount =
       mode === 'LOCKED'
         ? Number(room.price || 0) * nights
-        : Number(input.roomAmount) > 0
-          ? Number(input.roomAmount)
-          : Number(input.perNightPrice) > 0
-            ? Number(input.perNightPrice) * nights
-            : Number(room.price) || Number(input.totalAmount) || 0;
+        : manualInputVal > 0
+          ? manualInputVal
+          : Number(input.roomAmount) > 0
+            ? Number(input.roomAmount)
+            : Number(input.perNightPrice) > 0
+              ? Number(input.perNightPrice) * nights
+              : Number(room.price) || Number(input.totalAmount) || 0;
 
     const resolvedPerNight =
       input.perNightPrice && Number(input.perNightPrice) > 0
@@ -424,6 +431,8 @@ export class AppService implements OnModuleInit {
       priceMode: mode,
       perNightPrice: resolvedPerNight,
       roomAmount: resolvedRoomAmount,
+      manualAmount: isManualOverride ? resolvedRoomAmount : null,
+      isManualAmount: isManualOverride,
       amount: Number(input.totalAmount) || resolvedRoomAmount,
       paymentMethod: input.paymentMethod || 'Online UPI',
       transactionId: input.transactionId || '',
@@ -441,7 +450,6 @@ export class AppService implements OnModuleInit {
     return this.bookingRepo.findOne({ where: { id: (savedBooking as any).id } });
   }
 
-  // 3. Naya room book karein aur permanently MySQL/TiDB mein save karein
   async bookRoom(
     roomId: number,
     guestName: string,
@@ -467,11 +475,12 @@ export class AppService implements OnModuleInit {
       purpose,
       bookingGroupId,
       roomAmount,
+      manualAmount: this.priceMode === 'MANUAL' ? (roomAmount ?? amount) : null,
+      isManualAmount: this.priceMode === 'MANUAL',
       priceMode: this.priceMode,
     });
   }
 
-  // 3B. Admin Payment Verification (PAID / FAILED ko database mein save + group recalculate)
   async updatePaymentStatus(
     bookingId: number,
     status: 'PAID' | 'FAILED',
@@ -505,7 +514,6 @@ export class AppService implements OnModuleInit {
     }
   }
 
-  // 3C. Receipt / Slip Data (Sabhi rooms: active + rejected/cancelled with ₹0, aur updated total)
   async getReceiptData(bookingId: number) {
     const booking: any = await this.bookingRepo.findOne({
       where: { id: bookingId },
@@ -569,7 +577,6 @@ export class AppService implements OnModuleInit {
     };
   }
 
-  // 3D. Public: Mobile number se booking groups aur slips fetch karein
   async getBookingsByMobile(mobile: string) {
     const cleanMob = this.normalizeMobile(mobile);
     if (!/^[0-9]{10}$/.test(cleanMob)) return [];
@@ -623,7 +630,6 @@ export class AppService implements OnModuleInit {
     return result;
   }
 
-  // 3E. Public / Admin: Booking Edit / Correction
   async updateBookingById(
     bookingId: number,
     body: {
@@ -633,6 +639,8 @@ export class AppService implements OnModuleInit {
       checkIn?: string;
       checkOut?: string;
       amount?: number;
+      manualAmount?: number;
+      isManualAmount?: boolean;
       status?: 'Confirmed' | 'Pending Verify' | 'Rejected' | 'Cancelled';
     },
   ) {
@@ -667,10 +675,22 @@ export class AppService implements OnModuleInit {
       if ('checkOut' in booking) booking.checkOut = body.checkOut;
       if ('checkOutDate' in booking) booking.checkOutDate = body.checkOut;
     }
-    if (body.amount !== undefined && !Number.isNaN(Number(body.amount))) {
+
+    const explicitManual = Number(body.manualAmount ?? body.amount);
+    if (
+      (body.isManualAmount || body.manualAmount !== undefined) &&
+      !Number.isNaN(explicitManual) &&
+      explicitManual > 0
+    ) {
+      booking.manualAmount = explicitManual;
+      booking.isManualAmount = true;
+      booking.roomAmount = explicitManual;
+      booking.amount = explicitManual;
+    } else if (body.amount !== undefined && !Number.isNaN(Number(body.amount))) {
       booking.roomAmount = Number(body.amount);
       booking.amount = Number(body.amount);
     }
+
     if (body.status) {
       booking.status = body.status;
     }
@@ -685,7 +705,6 @@ export class AppService implements OnModuleInit {
     return this.getReceiptData(booking.id);
   }
 
-  // 3F. Public: Customer khud apna room cancel karein + group recalculate
   async customerCancelRoom(bookingId: number, mobile: string) {
     const cleanMob = this.normalizeMobile(mobile);
     const booking: any = await this.bookingRepo.findOne({
@@ -705,7 +724,6 @@ export class AppService implements OnModuleInit {
     return this.getReceiptData(booking.id);
   }
 
-  // 3G. Public: Customer apna room swap/change karein + group recalculate
   async customerSwapRoom(bookingId: number, mobile: string, newRoomId: number) {
     const cleanMob = this.normalizeMobile(mobile);
     const booking: any = await this.bookingRepo.findOne({
@@ -754,7 +772,9 @@ export class AppService implements OnModuleInit {
     booking.roomType =
       (newRoom as any).type || (newRoom as any).roomType || 'AC';
     booking.perNightPrice = Number(newRoom.price || 0);
-    booking.roomAmount = Number(newRoom.price || 0) * nights;
+    if (!booking.isManualAmount || !Number(booking.manualAmount)) {
+      booking.roomAmount = Number(newRoom.price || 0) * nights;
+    }
     booking.status = 'Pending Verify';
     await this.bookingRepo.save(booking);
 
@@ -769,7 +789,6 @@ export class AppService implements OnModuleInit {
     return this.getReceiptData(booking.id);
   }
 
-  // 4. Admin Login validate karein (Database + .env fallback)
   async validateAdmin(username: string, password: string): Promise<boolean> {
     const dbAdmin = await this.adminRepo.findOne({ where: { username } });
     if (dbAdmin && dbAdmin.password === password) {
@@ -781,7 +800,6 @@ export class AppService implements OnModuleInit {
     return username === envUser && password === envPass;
   }
 
-  // 5. Admin Dashboard ke liye 20 saal ki history aur total earning nikalein
   async getDashboardStats(year?: string) {
     const currentYear = new Date().getFullYear();
     const yearsList = Array.from({ length: 20 }, (_, i) =>
@@ -835,7 +853,6 @@ export class AppService implements OnModuleInit {
     };
   }
 
-  // 6. Room Checkout (Khali) karein — Safe Reset
   async checkoutRoom(roomId: number): Promise<void> {
     const room = await this.roomRepo.findOne({ where: { id: roomId } });
     if (room) {
@@ -860,7 +877,6 @@ export class AppService implements OnModuleInit {
     }
   }
 
-  // 7. Booking History se record delete karein
   async deleteBooking(bookingId: number): Promise<void> {
     const booking: any = await this.bookingRepo.findOne({
       where: { id: bookingId },
@@ -872,7 +888,6 @@ export class AppService implements OnModuleInit {
     await this.recalculateGroupAmounts(booking.bookingGroupId, booking);
   }
 
-  // 8. Registered Email par 6-digit OTP bhejein (Brevo API ke saath)
   async sendPasswordOtp(email: string): Promise<boolean> {
     const dbAdmin = await this.adminRepo.findOne({ where: {} });
     const registeredEmail = (
@@ -944,7 +959,6 @@ export class AppService implements OnModuleInit {
     return true;
   }
 
-  // 9. OTP verify karke naya password database mein update karein
   async verifyOtpAndResetPassword(
     email: string,
     otp: string,
